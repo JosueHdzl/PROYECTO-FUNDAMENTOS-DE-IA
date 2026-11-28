@@ -1,0 +1,287 @@
+/* ==========================================================================
+   OVERRIDE ESTETICO PARA ADMINLTE v4.10.0 - MESA FORENSE
+   Paleta Institucional Azul (#1E3A8A / #2563EB / #0F172A)
+   con tipografia Plus Jakarta Sans y JetBrains Mono.
+   ========================================================================== */
+
+:root {
+  --bs-body-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bs-font-monospace: 'JetBrains Mono', monospace;
+  --bs-body-bg: #F8FAFC;
+  --bs-body-color: #0F172A;
+  --bs-primary: #2563EB;
+  --bs-success: #1D4ED8;
+  --bs-warning: #D97706;
+  --bs-danger: #DC2626;
+}
+
+body.app-wrapper,
+.app-main {
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  background-color: #F8FAFC !important;
+  background-image: radial-gradient(#CBD5E1 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  color: #0F172A !important;
+}
+
+/* Sidebar Azul Oscuro */
+.app-sidebar {
+  background: linear-gradient(180deg, #0F172A 0%, #172554 100%) !important;
+  border-right: 1px solid #1E3A8A !important;
+}
+
+.app-sidebar .sidebar-brand {
+  border-bottom: 1px solid #1E293B !important;
+  padding: 1rem 1.25rem !important;
+  background: #0F172A !important;
+}
+
+.app-sidebar .nav-link {
+  color: #BFDBFE !important;
+  border-radius: 10px !important;
+  margin: 0.25rem 0.6rem !important;
+  padding: 0.65rem 0.9rem !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+}
+
+.app-sidebar .nav-link:hover,
+.app-sidebar .nav-link.active {
+  background: linear-gradient(135deg, #2563EB 0%, #1E3A8A 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+/* Header Superior */
+.app-header.navbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+/* Tarjetas KPI Forenses */
+.admin-kpi-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-top: 3px solid #2563EB;
+  border-radius: 16px;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(37, 99, 235, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-kpi-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: #1E3A8A;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.admin-kpi-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.35rem;
+}
+
+.admin-kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #EFF6FF !important;
+  color: #2563EB !important;
+}
+
+/* Filtros Pill por Estatus */
+.filter-pill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #1E3A8A;
+  background: #FFFFFF;
+  border: 1px solid #BFDBFE;
+  transition: all 180ms ease;
+}
+
+.filter-pill:hover {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.filter-pill.active {
+  background: linear-gradient(135deg, #2563EB 0%, #1E3A8A 100%);
+  color: #FFFFFF;
+  border-color: #1E3A8A;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.30);
+}
+
+/* Tabla Forense */
+.admin-table-shell {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(37, 99, 235, 0.08);
+  overflow: hidden;
+}
+
+.table-forense {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.table-forense thead th {
+  background: #F8FAFC;
+  color: #1E3A8A;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.95rem 1.25rem;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.table-forense tbody td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #F1F5F9;
+  vertical-align: middle;
+  font-size: 0.88rem;
+}
+
+.table-forense tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+/* Barra de Progreso de Integridad en Tabla */
+.integrity-bar-track {
+  width: 120px;
+  height: 7px;
+  background: #DBEAFE;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.integrity-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: #2563EB;
+}
+
+/* Modal de Inspeccion Forense XAI + JSON */
+.forense-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(6px);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.forense-modal-backdrop.open {
+  display: flex;
+}
+
+.forense-modal-dialog {
+  width: 100%;
+  max-width: 1180px;
+  max-height: 92vh;
+  background: #FFFFFF;
+  border: 2px solid #2563EB;
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.forense-modal-header {
+  padding: 1.15rem 1.5rem;
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+  border-bottom: 2px solid #2563EB;
+  color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.forense-modal-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.forense-doc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #E2E8F0;
+  padding-bottom: 0.85rem;
+}
+
+.forense-doc-tab {
+  padding: 0.5rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid #BFDBFE;
+  background: #F8FAFC;
+  color: #1E3A8A;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.forense-doc-tab.active {
+  background: #2563EB;
+  color: #FFFFFF;
+  border-color: #1D4ED8;
+}
+
+/* Visor JSON con Resaltado en Tonos Azules */
+.json-syntax-viewer {
+  background: #0F172A;
+  color: #E2E8F0;
+  border: 1px solid #1E293B;
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  max-height: 290px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.json-key { color: #93C5FD; }
+.json-string { color: #60A5FA; }
+.json-number { color: #38BDF8; font-weight: 700; }
+.json-boolean { color: #818CF8; font-weight: 700; }

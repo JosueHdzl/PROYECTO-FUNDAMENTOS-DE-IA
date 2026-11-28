@@ -1,0 +1,922 @@
+{% extends "base_public.html" %}
+{% load static %}
+
+{% block title %}Validacion Documental y Biometrica — Universidad{% endblock %}
+
+{% block content %}
+<div class="gov-container">
+  <!-- Barra superior de progreso continuo y Stepper KYC -->
+  <div class="kyc-progress-shell gsap-reveal">
+    <div class="kyc-progress-track">
+      <div id="kyc-progress-bar" class="kyc-progress-fill" style="width: {% if paso_stepper == 3 %}33%{% elif paso_stepper == 4 %}66%{% else %}100%{% endif %};"></div>
+    </div>
+
+    <div class="kyc-steps-nav">
+      <div id="step-pill-3" class="kyc-step-pill {% if paso_stepper == 3 %}active{% elif ancla_completa %}completed{% endif %}" onclick="cambiarPasoStepper(3)">
+        <span class="kyc-step-index">1</span>
+        <div>
+          <div class="kyc-step-title" style="font-size: 0.85rem; font-weight: 700;">Identidad (INE)</div>
+          <div class="kyc-step-sub" style="font-size: 0.73rem; color: var(--ink-secondary);">Anverso y Reverso</div>
+        </div>
+      </div>
+
+      <div id="step-pill-4" class="kyc-step-pill {% if paso_stepper == 4 %}active{% elif secundarios_completos %}completed{% elif not ancla_completa %}locked{% endif %}" onclick="cambiarPasoStepper(4)">
+        <span class="kyc-step-index">2</span>
+        <div>
+          <div class="kyc-step-title" style="font-size: 0.85rem; font-weight: 700;">Documentos</div>
+          <div class="kyc-step-sub" style="font-size: 0.73rem; color: var(--ink-secondary);">Acta, CURP y Domicilio</div>
+        </div>
+      </div>
+
+      <div id="step-pill-5" class="kyc-step-pill {% if paso_stepper == 5 %}active{% elif not secundarios_completos %}locked{% endif %}" onclick="cambiarPasoStepper(5)">
+        <span class="kyc-step-index">3</span>
+        <div>
+          <div class="kyc-step-title" style="font-size: 0.85rem; font-weight: 700;">Biometria Facial</div>
+          <div class="kyc-step-sub" style="font-size: 0.73rem; color: var(--ink-secondary);">Verificacion Selfie</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PANTALLA 3: CAPTURA ANCLA INE ANVERSO Y REVERSO + ZERO-TYPING CASCADE
+       ===================================================================== -->
+  <section id="kyc-panel-3" class="kyc-step-section" style="display: {% if paso_stepper == 3 %}block{% else %}none{% endif %};">
+    <div style="margin-bottom: 1.35rem;">
+      <h1 style="font-size: 1.55rem; margin-bottom: 0.35rem;">
+        Etapa 1: Captura de Credencial INE (Anverso y Reverso)
+      </h1>
+      <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 0;">
+        Su identificacion oficial establece los datos base del expediente contra los cuales se verificaran sus demas documentos.
+      </p>
+    </div>
+
+    <div class="gov-grid-2">
+      <!-- Tarjeta INE_ANVERSO -->
+      <div class="doc-upload-card" id="card-INE_ANVERSO">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+          <h3 style="font-size: 1.02rem; margin: 0;">INE Anverso (Frente con Fotografia)</h3>
+          <span id="badge-INE_ANVERSO" class="gov-badge gov-badge-slate">Pendiente</span>
+        </div>
+        <p style="font-size: 0.81rem; color: var(--ink-secondary); margin-top: 0;">
+          Toma una fotografia clara del frente de tu credencial para votar o adjunta un archivo.
+        </p>
+
+        <div class="doc-preview-stage" id="stage-INE_ANVERSO">
+          <div id="placeholder-INE_ANVERSO" style="text-align: center; color: #94A3B8; padding: 0.75rem;">
+            <img src="{% static 'img/ine-anverso-muestra.png' %}" alt="Ejemplo Oficial INE Anverso" style="max-height: 155px; width: auto; opacity: 0.48; border-radius: 8px; margin: 0 auto 0.45rem; display: block; filter: saturate(0.85);">
+            <div style="font-size: 0.76rem; color: #CBD5E1;">Toma una foto o sube el frente de tu INE</div>
+          </div>
+          <img id="img-preview-INE_ANVERSO" src="" alt="Vista previa INE Anverso" style="display: none;">
+
+          <div class="laser-scanner-overlay">
+            <div class="laser-beam-line"></div>
+            <div class="laser-telemetry-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              <span class="laser-telemetry-text">Procesando...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparador Before / After cuando ya fue procesado -->
+        <div id="comparator-wrap-INE_ANVERSO" style="display: none; margin-bottom: 0.9rem;">
+          <div class="ba-comparator" id="ba-INE_ANVERSO">
+            <div class="ba-layer ba-layer-after">
+              <img id="ba-after-INE_ANVERSO" src="" alt="INE Anverso Auditado XAI">
+            </div>
+            <div class="ba-layer ba-layer-before">
+              <img id="ba-before-INE_ANVERSO" src="" alt="INE Anverso Original">
+            </div>
+            <div class="ba-handle">
+              <div class="ba-handle-knob">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </div>
+            </div>
+            <span class="ba-tag ba-tag-left">ORIGINAL</span>
+            <span class="ba-tag ba-tag-right">XAI AUDITADO</span>
+          </div>
+        </div>
+
+        <div id="diag-INE_ANVERSO" style="font-size: 0.8rem; color: var(--ink-secondary); margin-bottom: 0.9rem;"></div>
+
+        <!-- Selector Dual Archivo / Camara -->
+        <div style="display: flex; gap: 0.65rem;">
+          <label class="btn-gov btn-gov-secondary" style="flex: 1; cursor: pointer;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Adjuntar Archivo</span>
+            <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;" onchange="manejarSeleccionArchivo(this, 'INE_ANVERSO')">
+          </label>
+          <button type="button" class="btn-gov btn-gov-primary" style="flex: 1;" onclick="abrirCamaraParaDocumento('INE_ANVERSO')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Abrir Camara</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta INE_REVERSO -->
+      <div class="doc-upload-card" id="card-INE_REVERSO">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+          <h3 style="font-size: 1.02rem; margin: 0;">INE Reverso (Parte Trasera)</h3>
+          <span id="badge-INE_REVERSO" class="gov-badge gov-badge-slate">Pendiente</span>
+        </div>
+        <p style="font-size: 0.81rem; color: var(--ink-secondary); margin-top: 0;">
+          Toma una fotografia clara de la parte trasera de tu credencial o adjunta un archivo.
+        </p>
+
+        <div class="doc-preview-stage" id="stage-INE_REVERSO">
+          <div id="placeholder-INE_REVERSO" style="text-align: center; color: #94A3B8; padding: 0.75rem;">
+            <img src="{% static 'img/ine-reverso-muestra.jpg' %}" alt="Ejemplo Oficial INE Reverso" style="max-height: 155px; width: auto; opacity: 0.48; border-radius: 8px; margin: 0 auto 0.45rem; display: block; filter: saturate(0.85);">
+            <div style="font-size: 0.76rem; color: #CBD5E1;">Toma una foto o sube el reverso de tu INE</div>
+          </div>
+          <img id="img-preview-INE_REVERSO" src="" alt="Vista previa INE Reverso" style="display: none;">
+
+          <div class="laser-scanner-overlay">
+            <div class="laser-beam-line"></div>
+            <div class="laser-telemetry-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              <span class="laser-telemetry-text">Procesando...</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="comparator-wrap-INE_REVERSO" style="display: none; margin-bottom: 0.9rem;">
+          <div class="ba-comparator" id="ba-INE_REVERSO">
+            <div class="ba-layer ba-layer-after">
+              <img id="ba-after-INE_REVERSO" src="" alt="INE Reverso Auditado XAI">
+            </div>
+            <div class="ba-layer ba-layer-before">
+              <img id="ba-before-INE_REVERSO" src="" alt="INE Reverso Original">
+            </div>
+            <div class="ba-handle">
+              <div class="ba-handle-knob">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </div>
+            </div>
+            <span class="ba-tag ba-tag-left">ORIGINAL</span>
+            <span class="ba-tag ba-tag-right">XAI AUDITADO</span>
+          </div>
+        </div>
+
+        <div id="diag-INE_REVERSO" style="font-size: 0.8rem; color: var(--ink-secondary); margin-bottom: 0.9rem;"></div>
+
+        <div style="display: flex; gap: 0.65rem;">
+          <label class="btn-gov btn-gov-secondary" style="flex: 1; cursor: pointer;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Adjuntar Archivo</span>
+            <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;" onchange="manejarSeleccionArchivo(this, 'INE_REVERSO')">
+          </label>
+          <button type="button" class="btn-gov btn-gov-primary" style="flex: 1;" onclick="abrirCamaraParaDocumento('INE_REVERSO')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Abrir Camara</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de Extraccion Maestra ("Zero-Typing Cascade") y Datos Socio-Demograficos -->
+    <div id="zero-typing-panel" class="gov-card" style="margin-top: 1.5rem; display: {% if aspirante.curp or aspirante.nombre_completo %}block{% else %}none{% endif %}; border-color: #93C5FD;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <span class="gov-badge gov-badge-emerald">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path class="zt-check-path" d="M20 6 9 17l-5-5"></path>
+            </svg>
+            DATOS EXTRAIDOS Y FICHA DEL ASPIRANTE
+          </span>
+        </div>
+        <span style="font-size: 0.78rem; color: var(--ink-secondary);">
+          Verifique los datos extraidos de su INE y complete su informacion de contacto y emergencia
+        </span>
+      </div>
+
+      <!-- Bloque 1: Identidad Personal -->
+      <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-deep); margin-bottom: 0.75rem;">
+        1. Datos de Identidad Personal
+      </div>
+
+      <div class="gov-grid-3">
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-nombre-pila">Nombre(s)</label>
+          <input type="text" id="zt-nombre-pila" class="form-input-gov" placeholder="Ej. JUAN CARLOS" value="{{ aspirante.nombre }}">
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-apellido-paterno">Apellido Paterno</label>
+          <input type="text" id="zt-apellido-paterno" class="form-input-gov" placeholder="Ej. PEREZ" value="{{ aspirante.apellido_paterno }}">
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-apellido-materno">Apellido Materno</label>
+          <input type="text" id="zt-apellido-materno" class="form-input-gov" placeholder="Ej. LOPEZ" value="{{ aspirante.apellido_materno }}">
+        </div>
+      </div>
+
+      <input type="hidden" id="zt-nombre" value="{{ aspirante.nombre_completo }}">
+
+      <div class="gov-grid-3">
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-curp">Clave CURP (18 caracteres)</label>
+          <input type="text" id="zt-curp" class="form-input-gov mono-num" maxlength="18" value="{{ aspirante.curp|default:'' }}">
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-fecha">Fecha de Nacimiento</label>
+          <input type="date" id="zt-fecha" class="form-input-gov mono-num" value="{{ aspirante.fecha_nacimiento|date:'Y-m-d' }}">
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-edad">Edad (Anos)</label>
+          <input type="number" id="zt-edad" class="form-input-gov mono-num" min="14" max="99" placeholder="Ej. 18" value="{{ aspirante.edad|default:'' }}">
+        </div>
+      </div>
+
+      <div class="gov-grid-3">
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-sexo">Sexo</label>
+          <select id="zt-sexo" class="form-input-gov">
+            <option value="HOMBRE" {% if aspirante.sexo == 'HOMBRE' %}selected{% endif %}>HOMBRE</option>
+            <option value="MUJER" {% if aspirante.sexo == 'MUJER' %}selected{% endif %}>MUJER</option>
+            <option value="NO BINARIO" {% if aspirante.sexo == 'NO BINARIO' %}selected{% endif %}>NO BINARIO (NB)</option>
+          </select>
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-estado-civil">Estado Civil</label>
+          <select id="zt-estado-civil" class="form-input-gov">
+            <option value="SOLTERO(A)" {% if aspirante.estado_civil == 'SOLTERO(A)' %}selected{% endif %}>SOLTERO(A)</option>
+            <option value="CASADO(A)" {% if aspirante.estado_civil == 'CASADO(A)' %}selected{% endif %}>CASADO(A)</option>
+            <option value="UNION LIBRE" {% if aspirante.estado_civil == 'UNION LIBRE' %}selected{% endif %}>UNION LIBRE</option>
+            <option value="DIVORCIADO(A)" {% if aspirante.estado_civil == 'DIVORCIADO(A)' %}selected{% endif %}>DIVORCIADO(A)</option>
+            <option value="VIUDO(A)" {% if aspirante.estado_civil == 'VIUDO(A)' %}selected{% endif %}>VIUDO(A)</option>
+          </select>
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-discapacidad">Discapacidad</label>
+          <select id="zt-discapacidad" class="form-input-gov">
+            <option value="NINGUNA" {% if aspirante.discapacidad == 'NINGUNA' %}selected{% endif %}>NINGUNA</option>
+            <option value="VISUAL" {% if aspirante.discapacidad == 'VISUAL' %}selected{% endif %}>VISUAL</option>
+            <option value="AUDITIVA" {% if aspirante.discapacidad == 'AUDITIVA' %}selected{% endif %}>AUDITIVA</option>
+            <option value="MOTRIZ" {% if aspirante.discapacidad == 'MOTRIZ' %}selected{% endif %}>MOTRIZ</option>
+            <option value="INTELECTUAL" {% if aspirante.discapacidad == 'INTELECTUAL' %}selected{% endif %}>INTELECTUAL</option>
+            <option value="OTRA" {% if aspirante.discapacidad == 'OTRA' %}selected{% endif %}>OTRA</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bloque 2: Contacto y Emergencias -->
+      <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-deep); margin: 0.85rem 0 0.75rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle);">
+        2. Medios de Contacto y Emergencia
+      </div>
+
+      <div class="gov-grid-2">
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-correo-1">Correo Electronico Principal</label>
+          <input type="email" id="zt-correo-1" class="form-input-gov" placeholder="correo@ejemplo.com" value="{{ aspirante.correo_electronico|default:aspirante.user.email }}">
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-correo-2">Segundo Correo Electronico (Alternativo)</label>
+          <input type="email" id="zt-correo-2" class="form-input-gov" placeholder="alternativo@ejemplo.com" value="{{ aspirante.correo_electronico_segundo }}">
+        </div>
+      </div>
+
+      <div class="gov-grid-3">
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-tel-contacto">Telefono de Contacto</label>
+          <input type="tel" id="zt-tel-contacto" class="form-input-gov mono-num" placeholder="81 0000 0000" value="{{ aspirante.telefono_contacto }}">
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-tel-emergencias">Telefono de Emergencias</label>
+          <input type="tel" id="zt-tel-emergencias" class="form-input-gov mono-num" placeholder="81 0000 0000" value="{{ aspirante.telefono_emergencias }}">
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-nombre-emergencia">Nombre de Persona en Caso de Emergencia</label>
+          <input type="text" id="zt-nombre-emergencia" class="form-input-gov" placeholder="Nombre completo del contacto" value="{{ aspirante.nombre_contacto_emergencia }}">
+        </div>
+      </div>
+
+      <!-- Bloque 3: Domicilio Desglosado -->
+      <div style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-deep); margin: 0.85rem 0 0.75rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle);">
+        3. Domicilio del Aspirante
+      </div>
+
+      <div class="gov-grid-2">
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-calle-numero">Calle, Numero Exterior e Interior</label>
+          <input type="text" id="zt-calle-numero" class="form-input-gov" placeholder="Ej. AV. CENTRAL 450 INT 2" value="{{ aspirante.calle_numero }}">
+        </div>
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="zt-colonia">Colonia / Fraccionamiento</label>
+          <input type="text" id="zt-colonia" class="form-input-gov" placeholder="Ej. COL. CENTRO" value="{{ aspirante.colonia }}">
+        </div>
+      </div>
+
+      <div class="gov-grid-2">
+        <div class="form-group-gov" style="margin-bottom: 0;">
+          <label class="form-label-gov" for="zt-codigo-postal">Codigo Postal</label>
+          <input type="text" id="zt-codigo-postal" class="form-input-gov mono-num" maxlength="10" placeholder="Ej. 66350" value="{{ aspirante.codigo_postal }}">
+        </div>
+        <div class="form-group-gov" style="margin-bottom: 0;">
+          <label class="form-label-gov" for="zt-municipio">Municipio y Estado</label>
+          <input type="text" id="zt-municipio" class="form-input-gov" placeholder="Ej. SANTA CATARINA, N.L." value="{{ aspirante.municipio }}">
+        </div>
+      </div>
+
+      <input type="hidden" id="zt-domicilio" value="{{ aspirante.domicilio_ine }}">
+
+      <div class="native-action-bar">
+        <button type="button" class="btn-gov btn-gov-emerald" onclick="confirmarYAvanzarPaso4()">
+          <span>Guardar Datos y Continuar a Paso 2</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PANTALLA 4: DOCUMENTOS SECUNDARIOS VALIDADOS CONTRA LA INE
+       ===================================================================== -->
+  <section id="kyc-panel-4" class="kyc-step-section" style="display: {% if paso_stepper == 4 %}block{% else %}none{% endif %};">
+    <div style="margin-bottom: 1.35rem;">
+      <h1 style="font-size: 1.55rem; margin-bottom: 0.35rem;">
+        Etapa 2: Documentos Secundarios Validados contra la INE
+      </h1>
+      <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 0;">
+        Cargue su Acta de Nacimiento, Constancia CURP y Comprobante de Domicilio para completar su expediente.
+      </p>
+    </div>
+
+    <div class="gov-grid-3">
+      <!-- Paso 4.1: ACTA_NACIMIENTO -->
+      <div class="doc-upload-card" id="card-ACTA_NACIMIENTO">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
+          <h3 style="font-size: 0.96rem; margin: 0;">Acta de Nacimiento</h3>
+          <span id="badge-ACTA_NACIMIENTO" class="gov-badge gov-badge-slate">Pendiente</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0;">
+          Sube tu acta de nacimiento en PDF o toma una fotografia legible.
+        </p>
+
+        <div class="doc-preview-stage" id="stage-ACTA_NACIMIENTO">
+          <div id="placeholder-ACTA_NACIMIENTO" style="text-align: center; color: #94A3B8; padding: 1.2rem;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.35rem;">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <div style="font-size: 0.78rem;">PDF o Fotografia</div>
+          </div>
+          <img id="img-preview-ACTA_NACIMIENTO" src="" alt="Vista previa Acta" style="display: none;">
+
+          <div class="laser-scanner-overlay">
+            <div class="laser-beam-line"></div>
+            <div class="laser-telemetry-pill">
+              <span class="laser-telemetry-text">Procesando...</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="comparator-wrap-ACTA_NACIMIENTO" style="display: none; margin-bottom: 0.85rem;">
+          <div class="ba-comparator" id="ba-ACTA_NACIMIENTO" style="height: 220px;">
+            <div class="ba-layer ba-layer-after">
+              <img id="ba-after-ACTA_NACIMIENTO" src="" alt="Acta XAI">
+            </div>
+            <div class="ba-layer ba-layer-before">
+              <img id="ba-before-ACTA_NACIMIENTO" src="" alt="Acta Original">
+            </div>
+            <div class="ba-handle"><div class="ba-handle-knob"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div></div>
+            <span class="ba-tag ba-tag-left">ORIG</span>
+            <span class="ba-tag ba-tag-right">XAI</span>
+          </div>
+        </div>
+
+        <div id="diag-ACTA_NACIMIENTO" style="font-size: 0.78rem; color: var(--ink-secondary); margin-bottom: 0.85rem;"></div>
+
+        <div style="display: flex; gap: 0.5rem;">
+          <label class="btn-gov btn-gov-secondary" style="flex: 1; padding: 0.6rem; font-size: 0.8rem; cursor: pointer;">
+            <span>Archivo</span>
+            <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;" onchange="manejarSeleccionArchivo(this, 'ACTA_NACIMIENTO')">
+          </label>
+          <button type="button" class="btn-gov btn-gov-primary" style="flex: 1; padding: 0.6rem; font-size: 0.8rem;" onclick="abrirCamaraParaDocumento('ACTA_NACIMIENTO')">
+            <span>Camara</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Paso 4.2: CURP -->
+      <div class="doc-upload-card" id="card-CURP">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
+          <h3 style="font-size: 0.96rem; margin: 0;">Constancia CURP</h3>
+          <span id="badge-CURP" class="gov-badge gov-badge-slate">Pendiente</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0;">
+          Sube tu constancia oficial CURP en PDF o fotografia legible.
+        </p>
+
+        <div class="doc-preview-stage" id="stage-CURP">
+          <div id="placeholder-CURP" style="text-align: center; color: #94A3B8; padding: 1.2rem;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.35rem;">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <path d="M7 8h10"></path>
+              <path d="M7 12h6"></path>
+            </svg>
+            <div style="font-size: 0.78rem;">PDF RENAPO o Imagen</div>
+          </div>
+          <img id="img-preview-CURP" src="" alt="Vista previa CURP" style="display: none;">
+
+          <div class="laser-scanner-overlay">
+            <div class="laser-beam-line"></div>
+            <div class="laser-telemetry-pill">
+              <span class="laser-telemetry-text">Procesando...</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="comparator-wrap-CURP" style="display: none; margin-bottom: 0.85rem;">
+          <div class="ba-comparator" id="ba-CURP" style="height: 220px;">
+            <div class="ba-layer ba-layer-after">
+              <img id="ba-after-CURP" src="" alt="CURP XAI">
+            </div>
+            <div class="ba-layer ba-layer-before">
+              <img id="ba-before-CURP" src="" alt="CURP Original">
+            </div>
+            <div class="ba-handle"><div class="ba-handle-knob"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div></div>
+            <span class="ba-tag ba-tag-left">ORIG</span>
+            <span class="ba-tag ba-tag-right">XAI</span>
+          </div>
+        </div>
+
+        <div id="diag-CURP" style="font-size: 0.78rem; color: var(--ink-secondary); margin-bottom: 0.85rem;"></div>
+
+        <div style="display: flex; gap: 0.5rem;">
+          <label class="btn-gov btn-gov-secondary" style="flex: 1; padding: 0.6rem; font-size: 0.8rem; cursor: pointer;">
+            <span>Archivo</span>
+            <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;" onchange="manejarSeleccionArchivo(this, 'CURP')">
+          </label>
+          <button type="button" class="btn-gov btn-gov-primary" style="flex: 1; padding: 0.6rem; font-size: 0.8rem;" onclick="abrirCamaraParaDocumento('CURP')">
+            <span>Camara</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Paso 4.3: COMPROBANTE_DOMICILIO (REGLA FLEXIBLE OBLIGATORIA) -->
+      <div class="doc-upload-card" id="card-COMPROBANTE_DOMICILIO">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
+          <h3 style="font-size: 0.96rem; margin: 0;">Comprobante Domicilio</h3>
+          <span id="badge-COMPROBANTE_DOMICILIO" class="gov-badge gov-badge-slate">Pendiente</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0;">
+          Sube un recibo reciente de luz, agua, telefono, internet o gas donde se vea la direccion.
+        </p>
+
+        <div class="doc-preview-stage" id="stage-COMPROBANTE_DOMICILIO">
+          <div id="placeholder-COMPROBANTE_DOMICILIO" style="text-align: center; color: #94A3B8; padding: 1.2rem;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.35rem;">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <div style="font-size: 0.78rem;">Recibo CFE / Agua / Internet</div>
+          </div>
+          <img id="img-preview-COMPROBANTE_DOMICILIO" src="" alt="Vista previa Comprobante" style="display: none;">
+
+          <div class="laser-scanner-overlay">
+            <div class="laser-beam-line"></div>
+            <div class="laser-telemetry-pill">
+              <span class="laser-telemetry-text">Procesando...</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="comparator-wrap-COMPROBANTE_DOMICILIO" style="display: none; margin-bottom: 0.85rem;">
+          <div class="ba-comparator" id="ba-COMPROBANTE_DOMICILIO" style="height: 220px;">
+            <div class="ba-layer ba-layer-after">
+              <img id="ba-after-COMPROBANTE_DOMICILIO" src="" alt="Comprobante XAI">
+            </div>
+            <div class="ba-layer ba-layer-before">
+              <img id="ba-before-COMPROBANTE_DOMICILIO" src="" alt="Comprobante Original">
+            </div>
+            <div class="ba-handle"><div class="ba-handle-knob"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div></div>
+            <span class="ba-tag ba-tag-left">ORIG</span>
+            <span class="ba-tag ba-tag-right">XAI</span>
+          </div>
+        </div>
+
+        <div id="diag-COMPROBANTE_DOMICILIO" style="font-size: 0.78rem; color: var(--ink-secondary); margin-bottom: 0.85rem;"></div>
+
+        <div style="display: flex; gap: 0.5rem;">
+          <label class="btn-gov btn-gov-secondary" style="flex: 1; padding: 0.6rem; font-size: 0.8rem; cursor: pointer;">
+            <span>Archivo</span>
+            <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;" onchange="manejarSeleccionArchivo(this, 'COMPROBANTE_DOMICILIO')">
+          </label>
+          <button type="button" class="btn-gov btn-gov-primary" style="flex: 1; padding: 0.6rem; font-size: 0.8rem;" onclick="abrirCamaraParaDocumento('COMPROBANTE_DOMICILIO')">
+            <span>Camara</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="native-action-bar">
+      <button type="button" class="btn-gov btn-gov-secondary" onclick="cambiarPasoStepper(3)">
+        Regresar a Etapa 1
+      </button>
+      <button type="button" class="btn-gov btn-gov-primary" onclick="cambiarPasoStepper(5)">
+        <span>Continuar a Biometria</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PANTALLA 5: VERIFICACION BIOMETRICA FACIAL (SELFIE VS ROSTRO INE)
+       ===================================================================== -->
+  <section id="kyc-panel-5" class="kyc-step-section" style="display: {% if paso_stepper == 5 %}block{% else %}none{% endif %};">
+    <div class="gov-card" style="max-width: 780px; margin: 0 auto;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+        <span class="gov-badge gov-badge-indigo">ETAPA 3 · VERIFICACION FACIAL</span>
+      </div>
+
+      <h1 style="font-size: 1.55rem; margin-bottom: 0.4rem;">
+        Verificacion Facial en Vivo
+      </h1>
+      <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 1.5rem;">
+        Toma una fotografia frontal de tu rostro con buena iluminacion para confirmar tu identidad.
+      </p>
+
+      <div class="doc-preview-stage" id="stage-SELFIE_BIOMETRICA" style="min-height: 260px;">
+        <div id="placeholder-SELFIE_BIOMETRICA" style="text-align: center; color: #94A3B8; padding: 1.5rem;">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.5rem;">
+            <circle cx="12" cy="10" r="3"></circle>
+            <path d="M7 18a5 5 0 0 1 10 0"></path>
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          </svg>
+          <div style="font-size: 0.85rem;">Abre tu camara frontal y centra tu rostro dentro del ovalo</div>
+        </div>
+        <img id="img-preview-SELFIE_BIOMETRICA" src="{% if biometria and biometria.foto_selfie %}{{ biometria.foto_selfie.url }}{% endif %}" alt="Selfie Biometrica" style="display: {% if biometria and biometria.foto_selfie %}block{% else %}none{% endif %};">
+
+        <div class="laser-scanner-overlay">
+          <div class="laser-beam-line"></div>
+          <div class="laser-telemetry-pill">
+            <span class="laser-telemetry-text">Procesando...</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="diag-SELFIE_BIOMETRICA" style="font-size: 0.86rem; margin-bottom: 1.25rem;"></div>
+
+      <div style="display: flex; gap: 0.85rem; flex-wrap: wrap;">
+        <button type="button" class="btn-gov btn-gov-emerald" style="flex: 2; padding: 0.9rem;" onclick="abrirCamaraSelfie()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>Tomar Selfie con Camara</span>
+        </button>
+
+        <label class="btn-gov btn-gov-secondary" style="flex: 1; cursor: pointer;">
+          <span>Subir Fotografia Selfie</span>
+          <input type="file" accept=".jpg,.jpeg,.png" style="display: none;" onchange="manejarArchivoSelfie(this)">
+        </label>
+      </div>
+
+      <div class="native-action-bar">
+        <button type="button" class="btn-gov btn-gov-secondary" onclick="cambiarPasoStepper(4)">
+          Regresar
+        </button>
+        <a href="{% url 'aspirantes:dashboard_aspirante' %}" class="btn-gov btn-gov-primary">
+          <span>Ver Dictamen y QR</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const CSRF_TOKEN = "{{ csrf_token }}";
+  const URL_ANALIZAR_DOC = "{% url 'aspirantes:api_analizar_documento' %}";
+  const URL_CONFIRMAR_ID = "{% url 'aspirantes:api_confirmar_identidad' %}";
+  const URL_VERIFICAR_BIO = "{% url 'aspirantes:api_verificar_biometria' %}";
+  const URL_DASHBOARD_FINAL = "{% url 'aspirantes:dashboard_aspirante' %}";
+
+  let estadoDocumentos = {{ docs_estado_json|safe }};
+
+  function obtenerBadgeClase(estatus) {
+    if (estatus === "VALIDO") return "gov-badge gov-badge-emerald";
+    if (estatus === "DUDOSO") return "gov-badge gov-badge-amber";
+    return "gov-badge gov-badge-crimson";
+  }
+
+  function hidratarTarjetasExistentes() {
+    Object.keys(estadoDocumentos).forEach((tipo) => {
+      const info = estadoDocumentos[tipo];
+      actualizarTarjetaConResultado(tipo, {
+        estatus_validacion: info.estatus,
+        confianza_clasificacion: info.confianza,
+        calidad_visual: { puntaje: info.calidad, ela_anomalia: info.ela },
+        mensaje: info.detalle || "Documento procesado previamente.",
+        urls: {
+          original: info.original_url,
+          enderezado: info.enderezado_url,
+          auditado_xai: info.xai_url
+        }
+      });
+    });
+  }
+
+  function actualizarTarjetaConResultado(tipo, data) {
+    const badge = document.getElementById(`badge-${tipo}`);
+    const diag = document.getElementById(`diag-${tipo}`);
+    const placeholder = document.getElementById(`placeholder-${tipo}`);
+    const imgPreview = document.getElementById(`img-preview-${tipo}`);
+    const compWrap = document.getElementById(`comparator-wrap-${tipo}`);
+    const baBefore = document.getElementById(`ba-before-${tipo}`);
+    const baAfter = document.getElementById(`ba-after-${tipo}`);
+
+    if (badge) {
+      badge.className = obtenerBadgeClase(data.estatus_validacion);
+      badge.textContent = data.estatus_validacion.replace(/_/g, " ");
+    }
+
+    if (diag) {
+      const msgAmigable = data.estatus_validacion === "VALIDO"
+        ? "Documento verificado correctamente."
+        : (data.mensaje || "Por favor, vuelve a capturar el documento con mayor claridad.");
+      diag.innerHTML = `
+        <div style="padding: 0.65rem 0.8rem; border-radius: 8px; background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle);">
+          <div style="font-weight: 600; color: var(--ink-primary); font-size: 0.84rem;">${msgAmigable}</div>
+        </div>
+      `;
+    }
+
+    if (data.urls && (data.urls.enderezado || data.urls.original)) {
+      if (placeholder) placeholder.style.display = "none";
+      if (imgPreview) {
+        imgPreview.src = `${data.urls.enderezado || data.urls.original}?t=${Date.now()}`;
+        imgPreview.style.display = "block";
+      }
+      if (compWrap) {
+        compWrap.style.display = "none";
+      }
+    }
+  }
+
+  function manejarSeleccionArchivo(inputEl, tipoDocumento) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    enviarDocumentoAlMotorIA(file, tipoDocumento);
+  }
+
+  function abrirCamaraParaDocumento(tipoDocumento) {
+    window.UTSCCameraKYC.abrirModalCamara(tipoDocumento, function (fileCapturado, tipo) {
+      enviarDocumentoAlMotorIA(fileCapturado, tipo);
+    });
+  }
+
+  async function enviarDocumentoAlMotorIA(fileObj, tipoDocumento) {
+    const stageId = `stage-${tipoDocumento}`;
+    const placeholder = document.getElementById(`placeholder-${tipoDocumento}`);
+    const imgPreview = document.getElementById(`img-preview-${tipoDocumento}`);
+
+    if (fileObj.type.startsWith("image/") && imgPreview) {
+      const localUrl = URL.createObjectURL(fileObj);
+      if (placeholder) placeholder.style.display = "none";
+      imgPreview.src = localUrl;
+      imgPreview.style.display = "block";
+    }
+
+    window.UTSCTelemetryUI.iniciarEscanerLaser(stageId);
+
+    const formData = new FormData();
+    formData.append("tipo_documento", tipoDocumento);
+    formData.append("archivo", fileObj);
+
+    try {
+      const resp = await fetch(URL_ANALIZAR_DOC, {
+        method: "POST",
+        headers: { "X-CSRFToken": CSRF_TOKEN },
+        body: formData
+      });
+      const data = await resp.json();
+      window.UTSCTelemetryUI.detenerEscanerLaser(stageId);
+
+      if (!resp.ok || !data.ok) {
+        alert(data.error || "No fue posible analizar el documento.");
+        return;
+      }
+
+      estadoDocumentos[tipoDocumento] = {
+        estatus: data.estatus_validacion
+      };
+
+      actualizarTarjetaConResultado(tipoDocumento, data);
+
+      const liveScoreEl = document.getElementById("kyc-live-score");
+      if (liveScoreEl && typeof data.puntaje_expediente_actual !== "undefined") {
+        liveScoreEl.textContent = parseFloat(data.puntaje_expediente_actual).toFixed(1);
+      }
+
+      if (tipoDocumento === "INE_ANVERSO" && data.datos_extraidos) {
+        window.UTSCTelemetryUI.ejecutarCascadaZeroTyping(data.datos_extraidos);
+      }
+
+      verificarDesbloqueoPasos();
+    } catch (err) {
+      window.UTSCTelemetryUI.detenerEscanerLaser(stageId);
+      alert("Error de red al comunicarse con el motor local de IA.");
+    }
+  }
+
+  function anclaListaEnCliente() {
+    const a = estadoDocumentos["INE_ANVERSO"];
+    const r = estadoDocumentos["INE_REVERSO"];
+    return (
+      a && r &&
+      a.estatus !== "RECHAZADO_CALIDAD" && a.estatus !== "RECHAZADO_TIPO" &&
+      r.estatus !== "RECHAZADO_CALIDAD" && r.estatus !== "RECHAZADO_TIPO"
+    );
+  }
+
+  function secundariosListosEnCliente() {
+    return ["ACTA_NACIMIENTO", "CURP", "COMPROBANTE_DOMICILIO"].every((t) => {
+      const d = estadoDocumentos[t];
+      return d && d.estatus !== "RECHAZADO_CALIDAD" && d.estatus !== "RECHAZADO_TIPO";
+    });
+  }
+
+  function verificarDesbloqueoPasos() {
+    const pill4 = document.getElementById("step-pill-4");
+    const pill5 = document.getElementById("step-pill-5");
+    if (anclaListaEnCliente() && pill4) {
+      pill4.classList.remove("locked");
+    }
+    if (anclaListaEnCliente() && secundariosListosEnCliente() && pill5) {
+      pill5.classList.remove("locked");
+    }
+  }
+
+  function cambiarPasoStepper(nuevoPaso) {
+    if (nuevoPaso >= 4 && !anclaListaEnCliente()) {
+      alert("Debe capturar y validar tanto el Anverso como el Reverso de su INE antes de avanzar a los documentos secundarios.");
+      return;
+    }
+    if (nuevoPaso === 5 && !secundariosListosEnCliente()) {
+      alert("Complete primero la carga de su Acta de Nacimiento, CURP y Comprobante de Domicilio.");
+      return;
+    }
+
+    [3, 4, 5].forEach((p) => {
+      const sec = document.getElementById(`kyc-panel-${p}`);
+      const pill = document.getElementById(`step-pill-${p}`);
+      if (sec) sec.style.display = p === nuevoPaso ? "block" : "none";
+      if (pill) {
+        pill.classList.toggle("active", p === nuevoPaso);
+      }
+    });
+
+    const bar = document.getElementById("kyc-progress-bar");
+    if (bar) {
+      bar.style.width = nuevoPaso === 3 ? "33%" : nuevoPaso === 4 ? "66%" : "100%";
+    }
+
+    window.UTSCTelemetryUI.animarEntradaComponentes(`#kyc-panel-${nuevoPaso} .doc-upload-card`);
+  }
+
+  async function confirmarYAvanzarPaso4() {
+    const payload = {
+      nombre: (document.getElementById("zt-nombre-pila") || {}).value || "",
+      apellido_paterno: (document.getElementById("zt-apellido-paterno") || {}).value || "",
+      apellido_materno: (document.getElementById("zt-apellido-materno") || {}).value || "",
+      nombre_completo: (document.getElementById("zt-nombre") || {}).value || "",
+      curp: (document.getElementById("zt-curp") || {}).value || "",
+      fecha_nacimiento: (document.getElementById("zt-fecha") || {}).value || "",
+      edad: (document.getElementById("zt-edad") || {}).value || "",
+      sexo: (document.getElementById("zt-sexo") || {}).value || "",
+      estado_civil: (document.getElementById("zt-estado-civil") || {}).value || "",
+      discapacidad: (document.getElementById("zt-discapacidad") || {}).value || "",
+      correo_electronico: (document.getElementById("zt-correo-1") || {}).value || "",
+      correo_electronico_segundo: (document.getElementById("zt-correo-2") || {}).value || "",
+      telefono_contacto: (document.getElementById("zt-tel-contacto") || {}).value || "",
+      telefono_emergencias: (document.getElementById("zt-tel-emergencias") || {}).value || "",
+      nombre_contacto_emergencia: (document.getElementById("zt-nombre-emergencia") || {}).value || "",
+      calle_numero: (document.getElementById("zt-calle-numero") || {}).value || "",
+      colonia: (document.getElementById("zt-colonia") || {}).value || "",
+      codigo_postal: (document.getElementById("zt-codigo-postal") || {}).value || "",
+      municipio: (document.getElementById("zt-municipio") || {}).value || "",
+      domicilio_ine: (document.getElementById("zt-domicilio") || {}).value || ""
+    };
+
+    try {
+      await fetch(URL_CONFIRMAR_ID, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": CSRF_TOKEN
+        },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {}
+
+    cambiarPasoStepper(4);
+  }
+
+  function abrirCamaraSelfie() {
+    window.UTSCCameraKYC.abrirModalCamara("SELFIE_BIOMETRICA", function (fileCapturado) {
+      enviarSelfieBiometria(fileCapturado);
+    });
+  }
+
+  function manejarArchivoSelfie(inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    enviarSelfieBiometria(file);
+  }
+
+  async function enviarSelfieBiometria(fileObj) {
+    const stageId = "stage-SELFIE_BIOMETRICA";
+    const placeholder = document.getElementById("placeholder-SELFIE_BIOMETRICA");
+    const imgPreview = document.getElementById("img-preview-SELFIE_BIOMETRICA");
+    const diagEl = document.getElementById("diag-SELFIE_BIOMETRICA");
+
+    if (imgPreview) {
+      if (placeholder) placeholder.style.display = "none";
+      imgPreview.src = URL.createObjectURL(fileObj);
+      imgPreview.style.display = "block";
+    }
+
+    window.UTSCTelemetryUI.iniciarEscanerLaser(stageId);
+
+    const formData = new FormData();
+    formData.append("selfie", fileObj);
+
+    try {
+      const resp = await fetch(URL_VERIFICAR_BIO, {
+        method: "POST",
+        headers: { "X-CSRFToken": CSRF_TOKEN },
+        body: formData
+      });
+      const data = await resp.json();
+      window.UTSCTelemetryUI.detenerEscanerLaser(stageId);
+
+      if (!resp.ok || !data.ok) {
+        alert(data.error || "No fue posible procesar la verificacion biometrica.");
+        return;
+      }
+
+      const liveScoreEl = document.getElementById("kyc-live-score");
+      if (liveScoreEl && typeof data.puntaje_integridad !== "undefined") {
+        liveScoreEl.textContent = parseFloat(data.puntaje_integridad).toFixed(1);
+      }
+
+      if (diagEl) {
+        const claseCallout = data.coincide ? "gov-callout-emerald" : "gov-callout-amber";
+        const textoBio = data.coincide
+          ? "Identidad verificada correctamente. Redirigiendo a tu expediente..."
+          : "No fue posible confirmar tu rostro con claridad. Puedes intentarlo de nuevo con mejor iluminacion.";
+        diagEl.innerHTML = `
+          <div class="gov-callout ${claseCallout}" style="margin-top: 1rem;">
+            <div>
+              <strong>${textoBio}</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      setTimeout(() => {
+        window.location.href = URL_DASHBOARD_FINAL;
+      }, 1500);
+    } catch (err) {
+      window.UTSCTelemetryUI.detenerEscanerLaser(stageId);
+      alert("Error al enviar la captura biometrica.");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    hidratarTarjetasExistentes();
+  });
+</script>
+{% endblock %}

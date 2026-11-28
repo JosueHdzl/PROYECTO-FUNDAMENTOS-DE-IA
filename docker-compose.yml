@@ -1,0 +1,76 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: utsc_inscripcion_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-inscripcion_ia_db}
+      MYSQL_USER: ${DB_USER:-admin_escolar}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Define DB_ROOT_PASSWORD en .env}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - red_inscripcion_utsc
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: utsc_inscripcion_pma
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - red_inscripcion_utsc
+
+  web:
+    build: .
+    container_name: utsc_inscripcion_django_ia
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+      - "8443:8443"
+    environment:
+      DB_NAME: ${DB_NAME:-inscripcion_ia_db}
+      DB_USER: ${DB_USER:-admin_escolar}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Define DJANGO_SECRET_KEY en .env}
+      URL_AVISO_PRIVACIDAD: ${URL_AVISO_PRIVACIDAD:-https://www.utsc.edu.mx/aviso-privacidad-ejemplo}
+      SITE_BASE_URL: ${SITE_BASE_URL:-http://localhost:8000}
+    volumes:
+      - .:/app
+      - ./media:/app/media
+      - ./ml_models:/app/ml_models
+      - easyocr_weights:/root/.EasyOCR
+      - deepface_weights:/root/.deepface
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - red_inscripcion_utsc
+
+volumes:
+  mysql_data:
+  easyocr_weights:
+  deepface_weights:
+
+networks:
+  red_inscripcion_utsc:
+    driver: bridge

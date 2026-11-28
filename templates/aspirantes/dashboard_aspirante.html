@@ -1,0 +1,369 @@
+{% extends "base_public.html" %}
+
+{% block title %}Dictamen de Expediente y Pase Digital QR{% endblock %}
+
+{% block content %}
+<div class="gov-container">
+  <!-- Encabezado con Medidor Radial de Integridad (0-100%) y Desglose de los 4 Pilares -->
+  <div class="gov-card gsap-reveal" style="margin-bottom: 1.75rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem;">
+      <!-- Medidor Radial SVG -->
+      <div style="display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap;">
+        <div id="utsc-radial-gauge" class="radial-gauge-wrapper" data-score="{{ aspirante.puntaje_integridad }}">
+          <svg class="radial-gauge-svg" viewBox="0 0 170 170">
+            <circle class="radial-gauge-bg" cx="85" cy="85" r="70"></circle>
+            <circle class="radial-gauge-value" cx="85" cy="85" r="70"></circle>
+          </svg>
+          <div class="radial-gauge-center">
+            <span class="radial-gauge-number">{{ aspirante.puntaje_integridad|floatformat:1 }}%</span>
+            <span class="radial-gauge-label">Integridad</span>
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem;">
+            <span class="mono-num gov-badge gov-badge-indigo">{{ aspirante.folio }}</span>
+            {% if aspirante.estatus_general == 'APROBADO_AUTO' or aspirante.estatus_general == 'APROBADO_MANUAL' %}
+              <span class="gov-badge gov-badge-emerald">DICTAMEN: {{ aspirante.get_estatus_general_display }}</span>
+            {% elif aspirante.estatus_general == 'REVISION_MANUAL' %}
+              <span class="gov-badge gov-badge-amber">DICTAMEN: EN REVISION POR SERVICIOS ESCOLARES</span>
+            {% else %}
+              <span class="gov-badge gov-badge-crimson">DICTAMEN: {{ aspirante.get_estatus_general_display }}</span>
+            {% endif %}
+          </div>
+
+          <h1 style="font-size: 1.55rem; margin-bottom: 0.3rem;">
+            {{ aspirante.nombre_completo|default:aspirante.user.username }}
+          </h1>
+          <div class="mono-num" style="font-size: 0.85rem; color: var(--ink-secondary);">
+            CURP: <strong>{{ aspirante.curp|default:"PENDIENTE DE EXTRACCION" }}</strong> · NACIMIENTO: {{ aspirante.fecha_nacimiento|date:"Y-m-d"|default:"--" }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones rapidas -->
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{% url 'aspirantes:flujo_kyc' %}" class="btn-gov btn-gov-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>Abrir Asistente de Documentos</span>
+        </a>
+        <a href="{% url 'aspirantes:logout' %}" class="btn-gov btn-gov-secondary">
+          Cerrar Sesion
+        </a>
+      </div>
+    </div>
+
+    <!-- Desglose de los 4 Pilares del Indice de Integridad -->
+    <div class="pillars-grid-4" style="margin-top: 1.5rem; padding-top: 1.35rem; border-top: 1px solid var(--border-subtle);">
+      <div style="padding: 0.9rem 1rem; background: var(--bg-canvas); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <div style="font-size: 0.74rem; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase;">1. Calidad Visual y ELA (20%)</div>
+        <div class="mono-num" style="font-size: 1.35rem; font-weight: 700; color: var(--ink-primary); margin-top: 0.25rem;">
+          {{ desglose.calidad_visual_forense_20|default:"0.0" }} <span style="font-size: 0.82rem; color: var(--ink-secondary);">/ 20 pts</span>
+        </div>
+      </div>
+
+      <div style="padding: 0.9rem 1rem; background: var(--bg-canvas); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <div style="font-size: 0.74rem; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase;">2. Clasificacion NLP (20%)</div>
+        <div class="mono-num" style="font-size: 1.35rem; font-weight: 700; color: var(--ink-primary); margin-top: 0.25rem;">
+          {{ desglose.clasificacion_documental_20|default:"0.0" }} <span style="font-size: 0.82rem; color: var(--ink-secondary);">/ 20 pts</span>
+        </div>
+      </div>
+
+      <div style="padding: 0.9rem 1rem; background: var(--bg-canvas); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <div style="font-size: 0.74rem; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase;">3. Identidad Ancla INE (30%)</div>
+        <div class="mono-num" style="font-size: 1.35rem; font-weight: 700; color: var(--ink-primary); margin-top: 0.25rem;">
+          {{ desglose.identidad_ancla_30|default:"0.0" }} <span style="font-size: 0.82rem; color: var(--ink-secondary);">/ 30 pts</span>
+        </div>
+      </div>
+
+      <div style="padding: 0.9rem 1rem; background: var(--bg-canvas); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <div style="font-size: 0.74rem; font-weight: 700; color: var(--ink-secondary); text-transform: uppercase;">4. Biometria ArcFace (30%)</div>
+        <div class="mono-num" style="font-size: 1.35rem; font-weight: 700; color: var(--ink-primary); margin-top: 0.25rem;">
+          {{ desglose.biometria_facial_30|default:"0.0" }} <span style="font-size: 0.82rem; color: var(--ink-secondary);">/ 30 pts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PASE DIGITAL OFICIAL UTSC CON CODIGO QR (CUANDO APROBADO_AUTO O APROBADO_MANUAL)
+       ===================================================================== -->
+  {% if pase_aprobado and aspirante.codigo_qr %}
+  <div class="gov-card gsap-reveal" style="margin-bottom: 2rem; border: 2px solid var(--blue-primary); background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem;">
+      <div style="flex: 1; min-width: 280px;">
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <span class="gov-badge gov-badge-emerald">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            PASE DIGITAL OFICIAL DE INSCRIPCION · AUTENTICO Y VIGENTE
+          </span>
+        </div>
+
+        <h2 style="font-size: 1.45rem; margin-bottom: 0.5rem;">
+          Credencial Digital de Expediente Validado
+        </h2>
+        <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-bottom: 1.15rem;">
+          Su expediente documental y verificacion biometrica facial han superado los controles de integridad. Presente este codigo QR en ventanilla de Servicios Escolares o descarguelo para su resguardo.
+        </p>
+
+        <div style="background: #FFFFFF; border: 1px solid #BFDBFE; border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.15rem;">
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; font-size: 0.82rem;">
+            <div>
+              <span style="color: var(--ink-secondary); display: block;">Folio Oficial:</span>
+              <strong class="mono-num">{{ aspirante.folio }}</strong>
+            </div>
+            <div>
+              <span style="color: var(--ink-secondary); display: block;">CURP Verificada:</span>
+              <strong class="mono-num">{{ aspirante.curp }}</strong>
+            </div>
+            <div style="grid-column: span 2;">
+              <span style="color: var(--ink-secondary); display: block;">Firma Criptografica SHA-256:</span>
+              <span class="mono-num" style="font-size: 0.73rem; word-break: break-all; color: var(--accent-indigo);">{{ aspirante.hash_integridad }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="{{ aspirante.codigo_qr.url }}" download="Pase_QR_{{ aspirante.folio }}.png" class="btn-gov btn-gov-emerald">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Descargar Codigo QR (PNG)</span>
+          </a>
+
+          <a href="{% url 'aspirantes:verificar_pase' aspirante.folio %}" target="_blank" class="btn-gov btn-gov-secondary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+            <span>Abrir Verificador Publico Imprimible</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Imagen del Codigo QR -->
+      <div style="background: #FFFFFF; padding: 1.25rem; border-radius: var(--radius-lg); border: 1px solid var(--border-strong); text-align: center; box-shadow: var(--shadow-card);">
+        <img src="{{ aspirante.codigo_qr.url }}" alt="Codigo QR Oficial {{ aspirante.folio }}" style="width: 190px; height: 190px; display: block; margin: 0 auto 0.5rem;">
+        <span class="mono-num" style="font-size: 0.74rem; font-weight: 700; color: var(--ink-primary);">{{ aspirante.folio }}</span>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- =====================================================================
+       TARJETAS DE AUDITORIA XAI Y RE-CARGA INDIVIDUAL DE DOCUMENTOS
+       ===================================================================== -->
+  <div style="margin-bottom: 1.25rem;">
+    <h2 style="font-size: 1.25rem; margin-bottom: 0.3rem;">
+      Estado Forense por Documento y Re-carga Individual
+    </h2>
+    <p style="font-size: 0.87rem; color: var(--ink-secondary); margin: 0;">
+      Inspeccione la imagen auditada por IA Explicable (recuadros verdes en entidades verificadas y rojos en zonas de observacion). Si algun documento fue rechazado, puede volver a cargarlo aqui mismo y el sistema recalculara su puntaje de inmediato.
+    </p>
+  </div>
+
+  <div class="gov-grid-2">
+    {% for item in tarjetas_documentos %}
+      <div class="doc-upload-card gsap-reveal" id="dash-card-{{ item.codigo }}">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+          <h3 style="font-size: 1rem; margin: 0;">{{ item.etiqueta }}</h3>
+          {% if item.doc %}
+            {% if item.doc.estatus_validacion == 'VALIDO' %}
+              <span class="gov-badge gov-badge-emerald">VALIDO</span>
+            {% elif item.doc.estatus_validacion == 'DUDOSO' %}
+              <span class="gov-badge gov-badge-amber">DUDOSO</span>
+            {% else %}
+              <span class="gov-badge gov-badge-crimson">{{ item.doc.estatus_validacion }}</span>
+            {% endif %}
+          {% else %}
+            <span class="gov-badge gov-badge-slate">NO CARGADO</span>
+          {% endif %}
+        </div>
+
+        {% if item.doc %}
+          <div class="mono-num" style="font-size: 0.75rem; color: var(--ink-secondary); margin-bottom: 0.75rem;">
+            CONFIANZA IA: {{ item.doc.confianza_ia }}% · CALIDAD RF: {{ item.doc.puntaje_calidad }}% · ELA: {{ item.doc.anomalia_ela }} · INTENTOS: {{ item.doc.intentos }}
+          </div>
+
+          <div class="doc-preview-stage" id="dash-stage-{{ item.codigo }}" style="min-height: 200px;">
+            {% if item.doc.archivo_auditado_xai %}
+              <img src="{{ item.doc.archivo_auditado_xai.url }}" alt="XAI {{ item.codigo }}">
+            {% elif item.doc.archivo_enderezado %}
+              <img src="{{ item.doc.archivo_enderezado.url }}" alt="Enderezado {{ item.codigo }}">
+            {% endif %}
+
+            <div class="laser-scanner-overlay">
+              <div class="laser-beam-line"></div>
+              <div class="laser-telemetry-pill">
+                <span class="laser-telemetry-text">Recalculando auditoria forense...</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 0.81rem; color: var(--ink-secondary); padding: 0.65rem 0.85rem; background: var(--bg-canvas); border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 1rem;">
+            {{ item.doc.diagnostico_json.validacion_cruzada.detalle|default:"Documento procesado por el pipeline local." }}
+          </div>
+        {% else %}
+          <div class="doc-preview-stage" id="dash-stage-{{ item.codigo }}" style="min-height: 180px;">
+            <div style="color: #94A3B8; font-size: 0.82rem;">Este documento aun no ha sido cargado</div>
+            <div class="laser-scanner-overlay">
+              <div class="laser-beam-line"></div>
+              <div class="laser-telemetry-pill">
+                <span class="laser-telemetry-text">Analizando documento...</span>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Botones de Re-carga Individual Dual (Archivo / Camara) -->
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <label class="btn-gov {% if item.requiere_recarga %}btn-gov-crimson{% else %}btn-gov-secondary{% endif %}" style="flex: 1; cursor: pointer; font-size: 0.82rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Volver a cargar archivo</span>
+            <input type="file" accept=".jpg,.jpeg,.png,.pdf" style="display: none;" onchange="recargarDocumentoIndividual(this, '{{ item.codigo }}')">
+          </label>
+
+          <button type="button" class="btn-gov btn-gov-primary" style="flex: 1; font-size: 0.82rem;" onclick="recargarDocumentoConCamara('{{ item.codigo }}')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Capturar con Camara</span>
+          </button>
+        </div>
+      </div>
+    {% endfor %}
+
+    <!-- Tarjeta Resumen Biometrico -->
+    <div class="doc-upload-card gsap-reveal">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+        <h3 style="font-size: 1rem; margin: 0;">Verificacion Biometrica Facial (ArcFace)</h3>
+        {% if biometria and biometria.coincide %}
+          <span class="gov-badge gov-badge-emerald">COINCIDE ({{ biometria.similitud_porcentaje }}%)</span>
+        {% elif biometria %}
+          <span class="gov-badge gov-badge-crimson">NO COINCIDE ({{ biometria.similitud_porcentaje }}%)</span>
+        {% else %}
+          <span class="gov-badge gov-badge-slate">PENDIENTE</span>
+        {% endif %}
+      </div>
+
+      {% if biometria %}
+        <div class="mono-num" style="font-size: 0.75rem; color: var(--ink-secondary); margin-bottom: 0.75rem;">
+          DISTANCIA COSENO: {{ biometria.distancia_coseno }} · UMBRAL ARCFACE: {{ biometria.umbral_utilizado }}
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem;">
+          <div style="background: #0F172A; border-radius: 10px; padding: 0.5rem; text-align: center;">
+            {% if biometria.rostro_ine_recortado %}
+              <img src="{{ biometria.rostro_ine_recortado.url }}" alt="Rostro INE" style="max-height: 150px; max-width: 100%; object-fit: contain; border-radius: 6px;">
+            {% endif %}
+            <div class="mono-num" style="color: #94A3B8; font-size: 0.7rem; margin-top: 0.35rem;">ROSTRO INE (RETINAFACE)</div>
+          </div>
+          <div style="background: #0F172A; border-radius: 10px; padding: 0.5rem; text-align: center;">
+            {% if biometria.foto_selfie %}
+              <img src="{{ biometria.foto_selfie.url }}" alt="Selfie" style="max-height: 150px; max-width: 100%; object-fit: contain; border-radius: 6px;">
+            {% endif %}
+            <div class="mono-num" style="color: #A7F3D0; font-size: 0.7rem; margin-top: 0.35rem;">SELFIE EN VIVO</div>
+          </div>
+        </div>
+      {% else %}
+        <div class="doc-preview-stage" style="min-height: 180px;">
+          <div style="color: #94A3B8; font-size: 0.82rem;">Verificacion biometrica pendiente</div>
+        </div>
+      {% endif %}
+
+      <div style="display: flex; gap: 0.65rem;">
+        <button type="button" class="btn-gov btn-gov-emerald" style="width: 100%; font-size: 0.83rem;" onclick="recargarSelfieConCamara()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="10" r="3"></circle>
+            <path d="M7 18a5 5 0 0 1 10 0"></path>
+          </svg>
+          <span>Actualizar Captura Biometrica Facial</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const CSRF_TOKEN = "{{ csrf_token }}";
+  const URL_ANALIZAR_DOC = "{% url 'aspirantes:api_analizar_documento' %}";
+  const URL_VERIFICAR_BIO = "{% url 'aspirantes:api_verificar_biometria' %}";
+
+  function recargarDocumentoIndividual(inputEl, codigoDoc) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    ejecutarRecargaFetch(file, codigoDoc);
+  }
+
+  function recargarDocumentoConCamara(codigoDoc) {
+    window.UTSCCameraKYC.abrirModalCamara(codigoDoc, function (fileCapturado, tipo) {
+      ejecutarRecargaFetch(fileCapturado, tipo);
+    });
+  }
+
+  async function ejecutarRecargaFetch(fileObj, codigoDoc) {
+    const stageId = `dash-stage-${codigoDoc}`;
+    window.UTSCTelemetryUI.iniciarEscanerLaser(stageId);
+
+    const formData = new FormData();
+    formData.append("tipo_documento", codigoDoc);
+    formData.append("archivo", fileObj);
+
+    try {
+      const resp = await fetch(URL_ANALIZAR_DOC, {
+        method: "POST",
+        headers: { "X-CSRFToken": CSRF_TOKEN },
+        body: formData
+      });
+      const data = await resp.json();
+      window.UTSCTelemetryUI.detenerEscanerLaser(stageId);
+
+      if (!resp.ok || !data.ok) {
+        alert(data.error || "Error al reprocesar el documento.");
+        return;
+      }
+      window.location.reload();
+    } catch (e) {
+      window.UTSCTelemetryUI.detenerEscanerLaser(stageId);
+      alert("Error de comunicacion al actualizar el documento.");
+    }
+  }
+
+  function recargarSelfieConCamara() {
+    window.UTSCCameraKYC.abrirModalCamara("SELFIE_BIOMETRICA", async function (fileCapturado) {
+      const formData = new FormData();
+      formData.append("selfie", fileCapturado);
+      try {
+        const resp = await fetch(URL_VERIFICAR_BIO, {
+          method: "POST",
+          headers: { "X-CSRFToken": CSRF_TOKEN },
+          body: formData
+        });
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          window.location.reload();
+        } else {
+          alert(data.error || "No se pudo actualizar la biometria.");
+        }
+      } catch (e) {
+        alert("Error al enviar la fotografia selfie.");
+      }
+    });
+  }
+</script>
+{% endblock %}

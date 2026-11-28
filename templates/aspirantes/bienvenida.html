@@ -1,0 +1,135 @@
+{% extends "base_public.html" %}
+
+{% block title %}Bienvenido al Proceso de Inscripcion a la Universidad{% endblock %}
+
+{% block content %}
+<div class="gov-container">
+  <div class="gov-card gsap-reveal" style="max-width: 920px; margin: 0 auto; border-top: 4px solid var(--blue-primary);">
+    <h1 style="font-size: 2rem; line-height: 1.22; margin-bottom: 0.65rem;">
+      Bienvenido al proceso de inscripcion a la Universidad
+    </h1>
+
+    <p style="font-size: 0.94rem; color: var(--ink-secondary); max-width: 740px; margin-bottom: 1.5rem;">
+      Complete la validacion de su expediente digital cargando sus documentos oficiales y realizando la verificacion de identidad para obtener su pase de inscripcion.
+    </p>
+
+    <div>
+      <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-secondary); margin-bottom: 0.75rem;">
+        Requisitos para su Expediente
+      </div>
+
+      <div class="req-list-grid">
+        <!-- Requisito 1: INE Vigente -->
+        <div class="req-item-card gsap-reveal">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <circle cx="8" cy="12" r="2"></circle>
+              <path d="M14 10h4"></path>
+              <path d="M14 14h4"></path>
+            </svg>
+          </span>
+          <div>
+            <h3 class="req-item-title">1. Credencial INE Vigente (Anverso y Reverso)</h3>
+            <p class="req-item-desc">
+              Identificacion oficial vigente por ambos lados con fotografia y datos legibles.
+            </p>
+          </div>
+        </div>
+
+        <!-- Requisito 2: Acta de Nacimiento -->
+        <div class="req-item-card gsap-reveal">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+          </span>
+          <div>
+            <h3 class="req-item-title">2. Acta de Nacimiento Certificada</h3>
+            <p class="req-item-desc">
+              En formato PDF o fotografia nitida donde se aprecien su nombre completo y fecha de nacimiento.
+            </p>
+          </div>
+        </div>
+
+        <!-- Requisito 3: Constancia CURP -->
+        <div class="req-item-card gsap-reveal">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <path d="M7 8h10"></path>
+              <path d="M7 12h6"></path>
+              <path d="M7 16h4"></path>
+            </svg>
+          </span>
+          <div>
+            <h3 class="req-item-title">3. Constancia Oficial CURP</h3>
+            <p class="req-item-desc">
+              Constancia actualizada de la Clave Unica de Registro de Poblacion en formato PDF o imagen.
+            </p>
+          </div>
+        </div>
+
+        <!-- Requisito 4: Comprobante de Domicilio -->
+        <div class="req-item-card gsap-reveal">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </span>
+          <div>
+            <h3 class="req-item-title">4. Comprobante de Domicilio</h3>
+            <p class="req-item-desc">
+              Recibo reciente de servicio domestico (luz, agua, telefono, internet o gas) legible.
+            </p>
+          </div>
+        </div>
+
+        <!-- Requisito 5: Verificacion Facial -->
+        <div class="req-item-card req-item-card-highlight gsap-reveal">
+          <span class="brand-mark">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+              <path d="M7 18a5 5 0 0 1 10 0"></path>
+            </svg>
+          </span>
+          <div>
+            <h3 class="req-item-title" style="color: var(--blue-deep);">5. Verificacion Biometrica Facial</h3>
+            <p class="req-item-desc">
+              Fotografia frontal del aspirante para confirmar su identidad con respecto a su identificacion oficial.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de accion: inline en PC, Bottom Dock fijo en Android -->
+    <div class="native-action-bar">
+      <a href="{% url 'aspirantes:login' %}" class="btn-gov btn-gov-secondary">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+          <polyline points="10 17 15 12 10 7"></polyline>
+          <line x1="15" y1="12" x2="3" y2="12"></line>
+        </svg>
+        <span>Ya tengo cuenta</span>
+      </a>
+
+      <a href="{% url 'aspirantes:privacidad' %}" class="btn-gov btn-gov-primary">
+        <span>Continuar</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base_public.html" %}
+
+{% block title %}Aviso de Privacidad y Documento de Seguridad{% endblock %}
+
+{% block content %}
+<div class="gov-container-narrow">
+  <div class="gov-card gsap-reveal" style="border-top: 4px solid var(--blue-primary);">
+    <div style="margin-bottom: 0.9rem;">
+      <span class="gov-badge gov-badge-indigo">ETAPA 1 · PROTECCION DE DATOS PERSONALES</span>
+    </div>
+
+    <h1 style="font-size: 1.55rem; margin-bottom: 0.6rem;">
+      Consentimiento y Avisos de Privacidad
+    </h1>
+
+    <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 1.25rem;">
+      La <strong>Universidad</strong> informa que la documentacion oficial y los rasgos biometricos faciales recabados en esta plataforma son procesados exclusivamente para la validacion de identidad en el proceso de inscripcion academica.
+    </p>
+
+    <div class="gov-callout gov-callout-emerald">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <div style="font-size: 0.83rem;">
+        <strong>Procesamiento Privado y Seguro:</strong>
+        Ninguna imagen, documento PDF ni dato biometrico es compartido con servicios externos de terceros. Toda la validacion documental y facial opera de forma local dentro de la plataforma universitaria.
+      </div>
+    </div>
+
+    <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.1rem; margin-bottom: 1.25rem; font-size: 0.83rem; color: var(--ink-secondary);">
+      <p style="margin-top: 0; margin-bottom: 0.6rem; color: var(--ink-primary);">
+        <strong>Finalidades del tratamiento documental:</strong>
+      </p>
+      <ul style="margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem;">
+        <li>Digitalizacion y verificacion de legibilidad de su credencial INE, Acta de Nacimiento, CURP y Comprobante de Domicilio.</li>
+        <li>Extraccion automatizada de su clave CURP y nombre oficial para agilizar su registro.</li>
+        <li>Comparacion entre la fotografia impresa en su identificacion oficial y su captura facial.</li>
+        <li>Emision de un Pase Digital de Inscripcion verificable mediante codigo QR.</li>
+      </ul>
+    </div>
+
+    <form method="post" action="{% url 'aspirantes:privacidad' %}">
+      {% csrf_token %}
+
+      <!-- Aviso 1: Autorizacion de Uso de Imagen -->
+      <div style="display: flex; flex-direction: column; gap: 0.55rem; padding: 1rem; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); background: #FFFFFF; margin-bottom: 0.9rem;">
+        <label for="chk-aviso-imagen" style="display: flex; align-items: flex-start; gap: 0.8rem; cursor: pointer;">
+          <input type="checkbox" id="chk-aviso-imagen" name="acepto_aviso_imagen" style="width: 20px; height: 20px; margin-top: 2px; accent-color: var(--blue-primary); cursor: pointer; flex-shrink: 0;">
+          <span style="font-size: 0.86rem; font-weight: 600; color: var(--ink-primary); line-height: 1.4;">
+            Acepto el Aviso de Privacidad Integral y Autorizacion de Uso de Imagen
+          </span>
+        </label>
+        <div style="padding-left: 2.05rem;">
+          <a href="{{ url_aviso_imagen }}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--blue-primary); font-weight: 700; text-decoration: none; word-break: break-all;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>Abrir PDF: API-Autorizacion-de-Uso-de-Imagen.pdf</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Aviso 2: Documento de Seguridad -->
+      <div style="display: flex; flex-direction: column; gap: 0.55rem; padding: 1rem; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); background: #FFFFFF;">
+        <label for="chk-doc-seguridad" style="display: flex; align-items: flex-start; gap: 0.8rem; cursor: pointer;">
+          <input type="checkbox" id="chk-doc-seguridad" name="acepto_doc_seguridad" style="width: 20px; height: 20px; margin-top: 2px; accent-color: var(--blue-primary); cursor: pointer; flex-shrink: 0;">
+          <span style="font-size: 0.86rem; font-weight: 600; color: var(--ink-primary); line-height: 1.4;">
+            Acepto las politicas del Documento de Seguridad y Proteccion de Datos Personales
+          </span>
+        </label>
+        <div style="padding-left: 2.05rem;">
+          <a href="{{ url_documento_seguridad }}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--blue-primary); font-weight: 700; text-decoration: none; word-break: break-all;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>Abrir PDF: Documento_de_Seguridad-3.pdf</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="native-action-bar">
+        <a href="{% url 'aspirantes:bienvenida' %}" class="btn-gov btn-gov-secondary">
+          Regresar
+        </a>
+        <button type="submit" id="btn-aceptar-privacidad" class="btn-gov btn-gov-primary" disabled>
+          <span>Aceptar y Continuar</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const chk1 = document.getElementById("chk-aviso-imagen");
+    const chk2 = document.getElementById("chk-doc-seguridad");
+    const btn = document.getElementById("btn-aceptar-privacidad");
+    function validarAmbosChecks() {
+      if (chk1 && chk2 && btn) {
+        btn.disabled = !(chk1.checked && chk2.checked);
+      }
+    }
+    if (chk1) chk1.addEventListener("change", validarAmbosChecks);
+    if (chk2) chk2.addEventListener("change", validarAmbosChecks);
+  });
+</script>
+{% endblock %}

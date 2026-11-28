@@ -1,0 +1,54 @@
+{% extends "base_public.html" %}
+
+{% block title %}Acceso al Expediente de Inscripcion{% endblock %}
+
+{% block content %}
+<div class="gov-container-narrow">
+  <div class="gov-card gsap-reveal" style="border-top: 4px solid var(--blue-primary);">
+    <div style="margin-bottom: 0.9rem;">
+      <span class="gov-badge gov-badge-indigo">ACCESO SEGURO · RETOMAR TRAMITE</span>
+    </div>
+
+    <h1 style="font-size: 1.55rem; margin-bottom: 0.4rem;">
+      Iniciar Sesion en su Expediente
+    </h1>
+    <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-bottom: 1.35rem;">
+      Ingrese con su usuario o correo electronico para continuar en el paso donde se quedo, consultar su Pase Digital QR o volver a cargar documentos observados.
+    </p>
+
+    <form method="post" action="{% url 'aspirantes:login' %}" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group-gov">
+        <label class="form-label-gov" for="{{ form.identificador.id_for_label }}">{{ form.identificador.label }}</label>
+        {{ form.identificador }}
+      </div>
+
+      <div class="form-group-gov">
+        <label class="form-label-gov" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        {{ form.password }}
+      </div>
+
+      <div style="margin-top: 0.5rem;">
+        <a href="{% url 'aspirantes:privacidad' %}" style="font-size: 0.84rem; color: var(--blue-primary); font-weight: 700; text-decoration: none;">
+          ¿Aun no tiene cuenta? Registrarse aqui
+        </a>
+      </div>
+
+      <div class="native-action-bar">
+        <a href="{% url 'aspirantes:bienvenida' %}" class="btn-gov btn-gov-secondary">
+          Inicio
+        </a>
+        <button type="submit" class="btn-gov btn-gov-primary">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" y1="12" x2="3" y2="12"></line>
+          </svg>
+          <span>Acceder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

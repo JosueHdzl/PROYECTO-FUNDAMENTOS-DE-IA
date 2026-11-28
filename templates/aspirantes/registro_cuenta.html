@@ -1,0 +1,89 @@
+{% extends "base_public.html" %}
+
+{% block title %}Creacion de Cuenta del Aspirante{% endblock %}
+
+{% block content %}
+<div class="gov-container-narrow">
+  <div class="gov-card gsap-reveal" style="border-top: 4px solid var(--blue-primary);">
+    <div style="margin-bottom: 0.9rem;">
+      <span class="gov-badge gov-badge-indigo">ETAPA 2 · RESGUARDO DE EXPEDIENTE DIGITAL</span>
+    </div>
+
+    <h1 style="font-size: 1.55rem; margin-bottom: 0.4rem;">
+      Creacion de Cuenta del Aspirante
+    </h1>
+    <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-bottom: 1.2rem;">
+      Genere sus credenciales de acceso para vincular su folio y proteger el avance de sus documentos.
+    </p>
+
+    <div class="gov-callout gov-callout-amber">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <div style="font-size: 0.82rem; line-height: 1.45;">
+        <strong style="display: block; margin-bottom: 0.15rem; font-size: 0.86rem;">Importante: Resguarde su usuario y contrasena</strong>
+        Es indispensable guardar sus credenciales. Si algun documento resulta rechazado o requiere volver a capturarse durante la revision, debera iniciar sesion nuevamente con esta cuenta para cargarlo sin perder su avance.
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'aspirantes:registro_cuenta' %}" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="gov-callout gov-callout-crimson">
+          <div style="font-size: 0.84rem;">{{ form.non_field_errors }}</div>
+        </div>
+      {% endif %}
+
+      <div class="form-group-gov">
+        <label class="form-label-gov" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div style="color: var(--accent-crimson); font-size: 0.78rem; margin-top: 0.3rem;">{{ form.email.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group-gov">
+        <label class="form-label-gov" for="{{ form.username.id_for_label }}">{{ form.username.label }} (Opcional)</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div style="color: var(--accent-crimson); font-size: 0.78rem; margin-top: 0.3rem;">{{ form.username.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="gov-grid-2">
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          {{ form.password }}
+          {% if form.password.errors %}
+            <div style="color: var(--accent-crimson); font-size: 0.78rem; margin-top: 0.3rem;">{{ form.password.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group-gov">
+          <label class="form-label-gov" for="{{ form.password_confirm.id_for_label }}">{{ form.password_confirm.label }}</label>
+          {{ form.password_confirm }}
+          {% if form.password_confirm.errors %}
+            <div style="color: var(--accent-crimson); font-size: 0.78rem; margin-top: 0.3rem;">{{ form.password_confirm.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="native-action-bar">
+        <a href="{% url 'aspirantes:login' %}" class="btn-gov btn-gov-secondary">
+          Ya tengo cuenta
+        </a>
+        <button type="submit" class="btn-gov btn-gov-primary">
+          <span>Crear Cuenta</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
