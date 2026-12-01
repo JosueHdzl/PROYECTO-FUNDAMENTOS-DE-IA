@@ -1,0 +1,280 @@
+{% extends "panel_admin/base_admin.html" %}
+
+{% block title %}Estadísticas — Servicios Escolares{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h1 style="font-size: 1.55rem; margin-bottom: 0.2rem;">
+      Estadísticas de Inscripciones y Documentos
+    </h1>
+    <p style="font-size: 0.86rem; color: var(--ink-secondary); margin: 0;">
+      Resumen detallado del avance de expedientes, aceptación por documento y actividad reciente.
+    </p>
+  </div>
+
+  <a href="{% url 'panel_admin:dashboard' %}" class="btn-gov btn-gov-secondary" style="font-size: 0.82rem;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    <span>Volver a Expedientes</span>
+  </a>
+</div>
+
+<!-- 4 Tarjetas Resumen -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="admin-kpi-card gsap-reveal">
+      <div>
+        <div class="admin-kpi-label">Total de Aspirantes</div>
+        <div class="admin-kpi-value" style="color: #1E3A8A;" data-kpi-count="{{ total_expedientes }}">{{ total_expedientes }}</div>
+        <div style="font-size: 0.74rem; color: var(--ink-secondary); margin-top: 0.25rem;">Incompletos: {{ incompletos }}</div>
+      </div>
+      <span class="admin-kpi-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="admin-kpi-card gsap-reveal">
+      <div>
+        <div class="admin-kpi-label">Expedientes Aprobados</div>
+        <div class="admin-kpi-value" style="color: #2563EB;" data-kpi-count="{{ total_aprobados }}">{{ total_aprobados }}</div>
+        <div style="font-size: 0.74rem; color: var(--ink-secondary); margin-top: 0.25rem;">Tasa de aprobación: {{ tasa_aprobacion }}%</div>
+      </div>
+      <span class="admin-kpi-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="admin-kpi-card gsap-reveal">
+      <div>
+        <div class="admin-kpi-label">Documentos Validados</div>
+        <div class="admin-kpi-value" style="color: #059669;">{{ tasa_validacion_doc }}%</div>
+        <div style="font-size: 0.74rem; color: var(--ink-secondary); margin-top: 0.25rem;">{{ docs_validos }} de {{ total_documentos }} archivos</div>
+      </div>
+      <span class="admin-kpi-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <polyline points="9 15 11 17 15 13"></polyline>
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="admin-kpi-card gsap-reveal">
+      <div>
+        <div class="admin-kpi-label">Coincidencia de Foto</div>
+        <div class="admin-kpi-value" style="color: #1E3A8A;">{{ promedio_coincidencia }}%</div>
+        <div style="font-size: 0.74rem; color: var(--ink-secondary); margin-top: 0.25rem;">{{ biometrias_ok }} de {{ total_biometrias }} selfies aprobadas</div>
+      </div>
+      <span class="admin-kpi-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Graficas Detalladas -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-5">
+    <div class="gov-card gsap-reveal h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 style="font-size: 1rem; margin: 0;">Estado General de Expedientes</h2>
+        <span class="gov-badge gov-badge-indigo">{{ total_expedientes }} registros</span>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="chart-estatus-expedientes"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="gov-card gsap-reveal h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 style="font-size: 1rem; margin: 0;">Documentos Válidos vs Con Observaciones</h2>
+        <span class="gov-badge gov-badge-slate">{{ total_documentos }} archivos</span>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="chart-documentos-tipo"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Desglose por Tipo de Documento + Actividad Reciente -->
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="admin-table-shell gsap-reveal h-100">
+      <div style="padding: 1.1rem 1.35rem; border-bottom: 1px solid var(--border-subtle);">
+        <h2 style="font-size: 1rem; margin: 0;">Detalle por Tipo de Documento</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table-forense">
+          <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Recibidos</th>
+              <th>Válidos</th>
+              <th>Aprobación</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in desglose_documentos %}
+            <tr>
+              <td class="fw-bold">{{ item.etiqueta }}</td>
+              <td class="mono-num">{{ item.total }}</td>
+              <td class="mono-num" style="color: #059669; font-weight: 700;">{{ item.validos }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="integrity-bar-track" style="width: 68px;">
+                    <div class="integrity-bar-fill" style="width: {{ item.tasa }}%; background: #2563EB;"></div>
+                  </div>
+                  <span class="mono-num" style="font-size: 0.78rem;">{{ item.tasa }}%</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="admin-table-shell gsap-reveal h-100">
+      <div style="padding: 1.1rem 1.35rem; border-bottom: 1px solid var(--border-subtle);">
+        <h2 style="font-size: 1rem; margin: 0;">Últimos Documentos Recibidos</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table-forense">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Aspirante</th>
+              <th>Documento</th>
+              <th>Resultado</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for act in actividad_reciente %}
+            <tr>
+              <td class="mono-num fw-bold" style="color: var(--accent-indigo);">{{ act.folio }}</td>
+              <td>{{ act.nombre }}</td>
+              <td>{{ act.documento }}</td>
+              <td><span class="gov-badge {{ act.estatus_clase }}">{{ act.estatus_texto }}</span></td>
+              <td class="mono-num" style="font-size: 0.76rem; color: var(--ink-secondary);">{{ act.fecha|date:"d/m/Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 2rem; color: var(--ink-secondary);">
+                Aún no hay actividad documental registrada.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    const payload = {{ chart_payload_json|safe }};
+
+    const ctxEstatus = document.getElementById("chart-estatus-expedientes");
+    if (ctxEstatus) {
+      new Chart(ctxEstatus, {
+        type: "doughnut",
+        data: {
+          labels: payload.estatus_labels,
+          datasets: [{
+            data: payload.estatus_values,
+            backgroundColor: ["#2563EB", "#D97706", "#DC2626", "#94A3B8"],
+            borderWidth: 2,
+            borderColor: "#FFFFFF"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "64%",
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { boxWidth: 12, padding: 14, font: { family: "Plus Jakarta Sans", size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    const ctxTipos = document.getElementById("chart-documentos-tipo");
+    if (ctxTipos) {
+      new Chart(ctxTipos, {
+        type: "bar",
+        data: {
+          labels: payload.tipos_labels,
+          datasets: [
+            {
+              label: "Válidos",
+              data: payload.tipos_validos,
+              backgroundColor: "#2563EB",
+              borderRadius: 6
+            },
+            {
+              label: "Con observaciones",
+              data: payload.tipos_observados,
+              backgroundColor: "#CBD5E1",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, font: { family: "JetBrains Mono", size: 11 } },
+              grid: { color: "#F1F5F9" }
+            },
+            x: {
+              ticks: { font: { family: "Plus Jakarta Sans", size: 11 } },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { boxWidth: 12, padding: 14, font: { family: "Plus Jakarta Sans", size: 12 } }
+            }
+          }
+        }
+      });
+    }
+  })();
+</script>
+{% endblock %}

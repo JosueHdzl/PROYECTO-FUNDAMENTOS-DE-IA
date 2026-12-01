@@ -1,0 +1,1179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura Neuronal Local y Telemetría Estadística</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{% static 'css/motion-system.css' %}?v=20261130g">
+  <link rel="stylesheet" href="{% static 'css/admin-refined.css' %}?v=20261130g">
+<style>
+  /* Paleta Corporativa Formal y Empresarial (Pizarra, Grafito, Acero, Azul Ejecutivo) */
+  .corp-surface {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+
+  .corp-dark-canvas {
+    background: #0B1120;
+    border: 1px solid #1E293B;
+    border-radius: 12px;
+    color: #F8FAFC;
+  }
+
+  .corp-kpi-box {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-left: 3px solid #1E3A8A;
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .corp-kpi-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #475569;
+    margin-bottom: 0.45rem;
+  }
+
+  .corp-kpi-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.15;
+  }
+
+  .corp-kpi-sub {
+    font-size: 0.74rem;
+    color: #64748B;
+    margin-top: 0.35rem;
+  }
+
+  .engine-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.36rem 0.78rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    color: #1E293B;
+  }
+
+  .status-dot-ok {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0F766E;
+    display: inline-block;
+  }
+
+  .status-dot-standby {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #64748B;
+    display: inline-block;
+  }
+
+  /* Nodos SVG Interactivos de la Red Neuronal */
+  .nn-node-group {
+    cursor: pointer;
+    transition: opacity 180ms ease;
+  }
+
+  .nn-node-group:hover .nn-node-rect {
+    stroke: #60A5FA;
+    stroke-width: 2;
+  }
+
+  .nn-node-group.active .nn-node-rect {
+    stroke: #3B82F6;
+    stroke-width: 2.2;
+    fill: #172554;
+  }
+
+  .nn-synapse {
+    stroke: #334155;
+    stroke-width: 1.4;
+    fill: none;
+  }
+
+  .nn-synapse-pulse {
+    stroke: #3B82F6;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-dasharray: 6 14;
+    animation: nnFlow 2.6s linear infinite;
+  }
+
+  @keyframes nnFlow {
+    from { stroke-dashoffset: 40; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .inspector-spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #1E293B;
+    font-size: 0.8rem;
+  }
+
+  .inspector-spec-row:last-child {
+    border-bottom: none;
+  }
+</style>
+</head>
+<body style="background-color:#F8FAFC; background-image: radial-gradient(#CBD5E1 1px, transparent 1px); background-size: 24px 24px;">
+<div class="container-fluid p-4" style="max-width: 1440px;">
+<!-- Encabezado Corporativo -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <div class="mono-num" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #475569; margin-bottom: 0.2rem;">
+      ARQUITECTURA DE INFERENCIA LOCAL · PROCESAMIENTO EN SERVIDOR PROPIO
+    </div>
+    <h1 style="font-size: 1.5rem; color: #0F172A; margin-bottom: 0.2rem;">
+      Red Neuronal de Validacion y Telemetria Estadistica
+    </h1>
+    <p style="font-size: 0.85rem; color: #475569; margin: 0;">
+      Monitoreo estructural del flujo de datos local (Vision por Computadora, OCR Neuronal, NLP y Biometria 512-D).
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="engine-status-chip">
+      <span class="{% if modelos_joblib_listos %}status-dot-ok{% else %}status-dot-standby{% endif %}"></span>
+      RF + TF-IDF/LR: {% if modelos_joblib_listos %}CARGADO EN RAM{% else %}PENDIENTE{% endif %}
+    </span>
+    <span class="engine-status-chip">
+      <span class="status-dot-ok"></span>
+      ARCFACE + RETINAFACE: ACTIVO
+    </span>
+    <span class="engine-status-chip">
+      <span class="{% if easyocr_listo %}status-dot-ok{% else %}status-dot-standby{% endif %}"></span>
+      EASYOCR BEAM-5: {% if easyocr_listo %}EN RAM{% else %}BAJO DEMANDA{% endif %}
+    </span>
+  </div>
+</div>
+
+<!-- 6 KPIs Ejecutivos -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="corp-kpi-box">
+      <div class="d-flex align-items-center justify-content-between">
+        <span class="corp-kpi-title">Expedientes</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="corp-kpi-val" data-kpi-count="{{ total_expedientes }}">{{ total_expedientes }}</div>
+      <div class="corp-kpi-sub">Registros totales</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="corp-kpi-box">
+      <div class="d-flex align-items-center justify-content-between">
+        <span class="corp-kpi-title">Documentos</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+      </div>
+      <div class="corp-kpi-val" data-kpi-count="{{ total_documentos }}">{{ total_documentos }}</div>
+      <div class="corp-kpi-sub">Tasa valida: {{ tasa_validacion_doc }}%</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="corp-kpi-box">
+      <div class="d-flex align-items-center justify-content-between">
+        <span class="corp-kpi-title">Confianza NLP</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="corp-kpi-val">{{ promedio_confianza }}%</div>
+      <div class="corp-kpi-sub">TF-IDF + Reg. Logistica</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="corp-kpi-box">
+      <div class="d-flex align-items-center justify-content-between">
+        <span class="corp-kpi-title">Calidad Optica</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <div class="corp-kpi-val">{{ promedio_calidad }}%</div>
+      <div class="corp-kpi-sub">ELA medio: {{ promedio_ela }}</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="corp-kpi-box">
+      <div class="d-flex align-items-center justify-content-between">
+        <span class="corp-kpi-title">Biometria Facial</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="1.8"><circle cx="12" cy="10" r="3"/><path d="M7 18a5 5 0 0 1 10 0"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+      </div>
+      <div class="corp-kpi-val" style="color: #0F766E;">{{ promedio_similitud }}%</div>
+      <div class="corp-kpi-sub">Dist. coseno: {{ promedio_distancia }}</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="corp-kpi-box">
+      <div class="d-flex align-items-center justify-content-between">
+        <span class="corp-kpi-title">Integridad Media</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="corp-kpi-val">{{ promedio_integridad }}%</div>
+      <div class="corp-kpi-sub">{{ total_biometrias }} biometrias</div>
+    </div>
+  </div>
+</div>
+
+<!-- Topologia Interactiva de la Red Neuronal y Pipeline Local -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-xl-8">
+    <div class="corp-dark-canvas p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+          <span class="mono-num" style="font-size: 0.72rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.08em;">
+            TOPOLOGIA DE PROCESAMIENTO LOCAL (HAGA CLIC EN CUALQUIER NODO PARA INSPECCIONAR)
+          </span>
+          <h2 style="font-size: 1.08rem; color: #F8FAFC; margin: 0.15rem 0 0 0;">
+            Flujo Neuronal Multimodal: Vision + OCR + NLP + Biometria 512-D
+          </h2>
+        </div>
+        <span class="mono-num" style="font-size: 0.72rem; padding: 0.25rem 0.6rem; border: 1px solid #334155; border-radius: 4px; color: #CBD5E1;">
+          INFERENCIA 100% LOCAL
+        </span>
+      </div>
+
+      <div style="width: 100%; overflow-x: auto;">
+        <svg id="nn-topology-svg" viewBox="0 0 920 365" style="width: 100%; min-width: 720px; height: auto; display: block;">
+          <!-- Etiquetas de Columnas / Capas -->
+          <text x="75" y="22" text-anchor="middle" fill="#64748B" font-size="10" font-family="JetBrains Mono, monospace">CAPA 0 · ENTRADA</text>
+          <text x="245" y="22" text-anchor="middle" fill="#64748B" font-size="10" font-family="JetBrains Mono, monospace">CAPA 1 · OPENCV</text>
+          <text x="425" y="22" text-anchor="middle" fill="#64748B" font-size="10" font-family="JetBrains Mono, monospace">CAPA 2 · FORENSE / OCR</text>
+          <text x="615" y="22" text-anchor="middle" fill="#64748B" font-size="10" font-family="JetBrains Mono, monospace">CAPA 3 · INFERENCIA IA</text>
+          <text x="825" y="22" text-anchor="middle" fill="#64748B" font-size="10" font-family="JetBrains Mono, monospace">CAPA 4 · DICTAMEN</text>
+
+          <!-- Sinapsis Estructurales Base -->
+          <path class="nn-synapse" d="M135 114 C165 114, 165 114, 185 114"/>
+          <path class="nn-synapse" d="M135 274 C165 274, 290 275, 360 275"/>
+          <path class="nn-synapse" d="M305 114 C335 114, 335 79, 360 79"/>
+          <path class="nn-synapse" d="M305 114 C335 114, 335 177, 360 177"/>
+          <path class="nn-synapse" d="M305 114 C335 114, 335 275, 360 275"/>
+          <path class="nn-synapse" d="M490 79 C520 79, 520 79, 545 79"/>
+          <path class="nn-synapse" d="M490 177 C520 177, 520 177, 545 177"/>
+          <path class="nn-synapse" d="M490 275 C520 275, 520 275, 545 275"/>
+          <path class="nn-synapse" d="M685 79 C725 79, 725 162, 750 162"/>
+          <path class="nn-synapse" d="M685 177 C725 177, 725 177, 750 177"/>
+          <path class="nn-synapse" d="M685 275 C725 275, 725 192, 750 192"/>
+
+          <!-- Pulsos de Flujo de Tensores Activos -->
+          <path class="nn-synapse-pulse" d="M135 114 C165 114, 165 114, 185 114"/>
+          <path class="nn-synapse-pulse" d="M305 114 C335 114, 335 79, 360 79"/>
+          <path class="nn-synapse-pulse" d="M305 114 C335 114, 335 177, 360 177"/>
+          <path class="nn-synapse-pulse" d="M305 114 C335 114, 335 275, 360 275"/>
+          <path class="nn-synapse-pulse" d="M490 79 C520 79, 520 79, 545 79"/>
+          <path class="nn-synapse-pulse" d="M490 177 C520 177, 520 177, 545 177"/>
+          <path class="nn-synapse-pulse" d="M490 275 C520 275, 520 275, 545 275"/>
+          <path class="nn-synapse-pulse" d="M685 79 C725 79, 725 162, 750 162"/>
+          <path class="nn-synapse-pulse" d="M685 177 C725 177, 725 177, 750 177"/>
+          <path class="nn-synapse-pulse" d="M685 275 C725 275, 725 192, 750 192"/>
+
+          <!-- NODO 0A: Entrada Documental -->
+          <g class="nn-node-group active" data-node="input_doc" onclick="seleccionarNodoNN('input_doc', this)">
+            <rect class="nn-node-rect" x="15" y="74" width="120" height="80" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="75" y="96" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Captura Documental</text>
+            <text x="75" y="112" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">WebRTC · Canvas 2D</text>
+            <text x="75" y="126" text-anchor="middle" fill="#94A3B8" font-size="8.2" font-family="JetBrains Mono, monospace">PyMuPDF (fitz) 400DPI</text>
+            <text x="75" y="140" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">Auto-disparo · 15MB</text>
+          </g>
+
+          <!-- NODO 0B: Entrada Selfie -->
+          <g class="nn-node-group" data-node="input_bio" onclick="seleccionarNodoNN('input_bio', this)">
+            <rect class="nn-node-rect" x="15" y="234" width="120" height="80" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="75" y="256" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Selfie en Vivo</text>
+            <text x="75" y="272" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">WebRTC · FaceDetector</text>
+            <text x="75" y="286" text-anchor="middle" fill="#94A3B8" font-size="8.2" font-family="JetBrains Mono, monospace">YCbCr + Laplaciano</text>
+            <text x="75" y="300" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">Mirror 1080p JPEG95</text>
+          </g>
+
+          <!-- NODO 1: Scanner OpenCV -->
+          <g class="nn-node-group" data-node="scanner" onclick="seleccionarNodoNN('scanner', this)">
+            <rect class="nn-node-rect" x="185" y="68" width="120" height="92" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="245" y="90" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Escaner OpenCV</text>
+            <text x="245" y="106" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">cv2 · NumPy</text>
+            <text x="245" y="120" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace">Bilateral+Canny+Otsu</text>
+            <text x="245" y="134" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace">warpPerspective+CLAHE</text>
+            <text x="245" y="148" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">INE 1000x630 (+1.5%)</text>
+          </g>
+
+          <!-- NODO 2A: Calidad & Forense -->
+          <g class="nn-node-group" data-node="forensics" onclick="seleccionarNodoNN('forensics', this)">
+            <rect class="nn-node-rect" x="360" y="40" width="130" height="78" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="425" y="60" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Calidad + ELA</text>
+            <text x="425" y="75" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">Pillow · cv2 · NumPy</text>
+            <text x="425" y="89" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace">Laplaciano + Sobel R^6</text>
+            <text x="425" y="103" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">Error Level JPEG 90%</text>
+          </g>
+
+          <!-- NODO 2B: OCR Neuronal -->
+          <g class="nn-node-group" data-node="easyocr" onclick="seleccionarNodoNN('easyocr', this)">
+            <rect class="nn-node-rect" x="360" y="138" width="130" height="78" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="425" y="158" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">EasyOCR Neuronal</text>
+            <text x="425" y="173" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">EasyOCR · PyTorch</text>
+            <text x="425" y="187" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace">CRAFT + BiLSTM + CTC</text>
+            <text x="425" y="201" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">BeamSearch w=5 + Rot</text>
+          </g>
+
+          <!-- NODO 2C: RetinaFace -->
+          <g class="nn-node-group" data-node="retinaface" onclick="seleccionarNodoNN('retinaface', this)">
+            <rect class="nn-node-rect" x="360" y="236" width="130" height="78" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="425" y="256" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">RetinaFace</text>
+            <text x="425" y="271" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">DeepFace · TensorFlow</text>
+            <text x="425" y="285" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace">Single-Shot Landmarks</text>
+            <text x="425" y="299" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">Alineacion 112x112</text>
+          </g>
+
+          <!-- NODO 3A: RandomForest -->
+          <g class="nn-node-group" data-node="randomforest" onclick="seleccionarNodoNN('randomforest', this)">
+            <rect class="nn-node-rect" x="545" y="40" width="140" height="78" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="615" y="60" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Random Forest</text>
+            <text x="615" y="75" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">Scikit-learn · Joblib</text>
+            <text x="615" y="89" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace">200 Arboles Decision</text>
+            <text x="615" y="103" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">Pilar 1 (20%)</text>
+          </g>
+
+          <!-- NODO 3B: TF-IDF + Regresion Logistica + RapidFuzz -->
+          <g class="nn-node-group" data-node="nlp_rules" onclick="seleccionarNodoNN('nlp_rules', this)">
+            <rect class="nn-node-rect" x="545" y="138" width="140" height="78" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="615" y="158" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">TF-IDF + LR + Fuzz</text>
+            <text x="615" y="173" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">sklearn · RapidFuzz</text>
+            <text x="615" y="187" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace">N-grams(1,3)+MRZ IDMEX</text>
+            <text x="615" y="201" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">Pilares 2&3 (50%) >=85%</text>
+          </g>
+
+          <!-- NODO 3C: ArcFace 512-D -->
+          <g class="nn-node-group" data-node="arcface" onclick="seleccionarNodoNN('arcface', this)">
+            <rect class="nn-node-rect" x="545" y="236" width="140" height="78" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+            <text x="615" y="256" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">ArcFace ResNet-100</text>
+            <text x="615" y="271" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">DeepFace · tf-keras</text>
+            <text x="615" y="285" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="JetBrains Mono, monospace">Embedding 512-D Coseno</text>
+            <text x="615" y="299" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="JetBrains Mono, monospace">Pilar 4 (30%) · t=0.68</text>
+          </g>
+
+          <!-- NODO 4: Orquestador & Semaforo -->
+          <g class="nn-node-group" data-node="pipeline" onclick="seleccionarNodoNN('pipeline', this)">
+            <rect class="nn-node-rect" x="750" y="126" width="150" height="102" rx="8" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.6"/>
+            <text x="825" y="149" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Orquestador XAI</text>
+            <text x="825" y="165" text-anchor="middle" fill="#5EEAD4" font-size="8.2" font-family="JetBrains Mono, monospace">Django · MySQL · qrcode</text>
+            <text x="825" y="180" text-anchor="middle" fill="#DBEAFE" font-size="8.2" font-family="JetBrains Mono, monospace">hashlib SHA-256 + cv2</text>
+            <text x="825" y="195" text-anchor="middle" fill="#DBEAFE" font-size="8.2" font-family="JetBrains Mono, monospace">Indice 0-100% (4 Pilares)</text>
+            <text x="825" y="210" text-anchor="middle" fill="#93C5FD" font-size="8" font-family="JetBrains Mono, monospace">Semaforo + Pase QR >=90%</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspector de Capa / Nodo Seleccionado -->
+  <div class="col-12 col-xl-4">
+    <div class="corp-dark-canvas p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="mono-num" style="font-size: 0.72rem; color: #60A5FA; text-transform: uppercase; letter-spacing: 0.08em;">
+            INSPECTOR DE NODO NEURONAL
+          </span>
+          <span id="nn-ins-module" class="mono-num" style="font-size: 0.7rem; color: #94A3B8;">ai_engine/</span>
+        </div>
+
+        <h3 id="nn-ins-title" style="font-size: 1.12rem; color: #FFFFFF; margin-bottom: 0.5rem;">
+          Captura Documental
+        </h3>
+        <p id="nn-ins-desc" style="font-size: 0.82rem; color: #CBD5E1; line-height: 1.5; margin-bottom: 1.15rem;">
+          Capa de ingesta multimodal. Recibe fotografias capturadas por WebRTC recortadas al marco guia o archivos PDF/imagen hasta 15 MB.
+        </p>
+
+        <div style="border-top: 1px solid #1E293B; padding-top: 0.5rem;">
+          <div class="inspector-spec-row">
+            <span style="color: #94A3B8;">Tensor / Entrada</span>
+            <span id="nn-ins-in" class="mono-num" style="color: #F8FAFC;">JPG / PNG / PDF</span>
+          </div>
+          <div class="inspector-spec-row">
+            <span style="color: #94A3B8;">Arquitectura</span>
+            <span id="nn-ins-arch" class="mono-num" style="color: #93C5FD;">WebRTC + PyMuPDF</span>
+          </div>
+          <div class="inspector-spec-row">
+            <span style="color: #94A3B8;">Salida</span>
+            <span id="nn-ins-out" class="mono-num" style="color: #F8FAFC;">Matriz BGR / Texto</span>
+          </div>
+          <div class="inspector-spec-row">
+            <span style="color: #94A3B8;">Ejecucion</span>
+            <span id="nn-ins-exec" class="mono-num" style="color: #5EEAD4;">100% Local (On-Premise)</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem; padding: 0.75rem; background: #1E293B; border-radius: 8px; border: 1px solid #334155;">
+        <div class="mono-num" style="font-size: 0.72rem; color: #94A3B8;">TELEMETRIA EN VIVO DEL NODO</div>
+        <div id="nn-ins-metric" class="mono-num" style="font-size: 0.86rem; font-weight: 700; color: #FFFFFF; margin-top: 0.25rem;">
+          {{ total_documentos }} documentos ingresados al pipeline
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Graficas Estadisticas Corporativas (Chart.js) -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-5">
+    <div class="corp-surface p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h3 style="font-size: 1rem; color: #0F172A; margin: 0;">Desempeno por Tipo Documental</h3>
+          <span style="font-size: 0.76rem; color: #64748B;">Documentos validados vs. con observacion forense</span>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+      <div style="height: 240px;">
+        <canvas id="chart-docs-tipo"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="corp-surface p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h3 style="font-size: 1rem; color: #0F172A; margin: 0;">Pilares del Indice de Integridad</h3>
+          <span style="font-size: 0.76rem; color: #64748B;">Puntaje promedio real vs. ponderacion maxima</span>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      </div>
+      <div style="height: 240px;">
+        <canvas id="chart-pilares"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-3">
+    <div class="corp-surface p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h3 style="font-size: 1rem; color: #0F172A; margin: 0;">Distribucion Semaforo</h3>
+          <span style="font-size: 0.76rem; color: #64748B;">Estatus global de expedientes</span>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="1.8"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      </div>
+      <div style="height: 240px;">
+        <canvas id="chart-semaforo"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Simulacion Animada Paso a Paso (Modo Video del Flujo de Informacion) -->
+<div class="corp-surface p-4 mb-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <div class="mono-num" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #475569;">
+        SIMULACION EN VIVO DEL PIPELINE · VISUALIZACION CUADRO A CUADRO
+      </div>
+      <h3 style="font-size: 1.05rem; color: #0F172A; margin: 0.15rem 0 0 0;">
+        Recorrido Animado de la Información: Del Escaneo al Expediente Final
+      </h3>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <button type="button" class="btn-gov btn-gov-secondary" style="min-height: 34px; padding: 0.35rem 0.7rem; font-size: 0.78rem;" onclick="pasoAnteriorSimulacion()">
+        Anterior
+      </button>
+      <button type="button" id="sim-toggle-btn" class="btn-gov btn-gov-primary" style="min-height: 34px; padding: 0.35rem 0.85rem; font-size: 0.78rem;" onclick="toggleSimulacionFlujo()">
+        Pausar
+      </button>
+      <button type="button" class="btn-gov btn-gov-secondary" style="min-height: 34px; padding: 0.35rem 0.7rem; font-size: 0.78rem;" onclick="pasoSiguienteSimulacion()">
+        Siguiente
+      </button>
+      <button type="button" id="sim-speed-btn" class="btn-gov btn-gov-secondary mono-num" style="min-height: 34px; padding: 0.35rem 0.7rem; font-size: 0.76rem;" onclick="alternarVelocidadSimulacion()">
+        1x
+      </button>
+      <button type="button" class="btn-gov btn-gov-secondary" style="min-height: 34px; padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="reiniciarSimulacionFlujo()">
+        Reiniciar
+      </button>
+      <span id="sim-step-badge" class="mono-num engine-status-chip" style="color: #1E3A8A; font-weight: 700;">
+        PASO 1 / 7
+      </span>
+    </div>
+  </div>
+
+  <!-- Barra de progreso tipo reproductor de video -->
+  <div style="height: 6px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 1rem;">
+    <div id="sim-progress-bar" style="width: 14%; height: 100%; background: linear-gradient(90deg, #1E3A8A, #0F766E); transition: width 450ms ease;"></div>
+  </div>
+
+  <!-- Pista grafica de 7 etapas con paquete de datos animado -->
+  <div style="width: 100%; overflow-x: auto; margin-bottom: 1rem;">
+    <svg id="sim-track-svg" viewBox="0 0 1120 130" style="width: 100%; min-width: 820px; height: auto; display: block;">
+      <line x1="80" y1="50" x2="1040" y2="50" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>
+      <line id="sim-active-line" x1="80" y1="50" x2="80" y2="50" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Paquete de datos viajando -->
+      <g id="sim-packet" style="transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);">
+        <circle cx="80" cy="50" r="13" fill="rgba(37, 99, 235, 0.20)"/>
+        <circle cx="80" cy="50" r="7" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+      </g>
+
+      <!-- 7 Nodos clicables -->
+      <g class="sim-stage-node" data-idx="0" onclick="irAPasoSimulacion(0)" style="cursor:pointer;">
+        <circle cx="80" cy="50" r="20" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="2.5"/>
+        <text x="80" y="54" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">01</text>
+        <text x="80" y="88" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Captura</text>
+        <text x="80" y="102" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="JetBrains Mono, monospace">WebRTC / PDF</text>
+      </g>
+
+      <g class="sim-stage-node" data-idx="1" onclick="irAPasoSimulacion(1)" style="cursor:pointer;">
+        <circle cx="240" cy="50" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+        <text x="240" y="54" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">02</text>
+        <text x="240" y="88" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">OpenCV</text>
+        <text x="240" y="102" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="JetBrains Mono, monospace">Homografia</text>
+      </g>
+
+      <g class="sim-stage-node" data-idx="2" onclick="irAPasoSimulacion(2)" style="cursor:pointer;">
+        <circle cx="400" cy="50" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+        <text x="400" y="54" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">03</text>
+        <text x="400" y="88" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Forense ELA</text>
+        <text x="400" y="102" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="JetBrains Mono, monospace">RandomForest</text>
+      </g>
+
+      <g class="sim-stage-node" data-idx="3" onclick="irAPasoSimulacion(3)" style="cursor:pointer;">
+        <circle cx="560" cy="50" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+        <text x="560" y="54" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">04</text>
+        <text x="560" y="88" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">EasyOCR</text>
+        <text x="560" y="102" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="JetBrains Mono, monospace">CRAFT+BiLSTM</text>
+      </g>
+
+      <g class="sim-stage-node" data-idx="4" onclick="irAPasoSimulacion(4)" style="cursor:pointer;">
+        <circle cx="720" cy="50" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+        <text x="720" y="54" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">05</text>
+        <text x="720" y="88" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">NLP + Reglas</text>
+        <text x="720" y="102" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="JetBrains Mono, monospace">TF-IDF + Fuzz</text>
+      </g>
+
+      <g class="sim-stage-node" data-idx="5" onclick="irAPasoSimulacion(5)" style="cursor:pointer;">
+        <circle cx="880" cy="50" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+        <text x="880" y="54" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">06</text>
+        <text x="880" y="88" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Biometria</text>
+        <text x="880" y="102" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="JetBrains Mono, monospace">ArcFace 512D</text>
+      </g>
+
+      <g class="sim-stage-node" data-idx="6" onclick="irAPasoSimulacion(6)" style="cursor:pointer;">
+        <circle cx="1040" cy="50" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+        <text x="1040" y="54" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">07</text>
+        <text x="1040" y="88" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Sellado QR</text>
+        <text x="1040" y="102" text-anchor="middle" fill="#64748B" font-size="8.5" font-family="JetBrains Mono, monospace">SHA256+MySQL</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Visor en vivo del cuadro actual (simula pantalla de procesamiento en tiempo real) -->
+  <div class="corp-dark-canvas p-3 p-md-4">
+    <div class="row g-3 align-items-stretch">
+      <div class="col-12 col-md-5 d-flex flex-column gap-2">
+        <div id="sim-visual-box" style="background: #111827; border: 1px solid #334155; border-radius: 10px; padding: 0.9rem; min-height: 165px; display: flex; align-items: center; justify-content: center;"></div>
+        <div style="background: #0F172A; border: 1px solid #1E293B; border-radius: 8px; padding: 0.7rem 0.85rem;">
+          <div class="mono-num" style="font-size: 0.68rem; color: #64748B; margin-bottom: 0.35rem;">TRAZA INTERNA DE EJECUCION (SUB-OPERACIONES)</div>
+          <div id="sim-substeps" class="mono-num" style="font-size: 0.73rem; color: #CBD5E1; display: flex; flex-direction: column; gap: 0.28rem;"></div>
+        </div>
+      </div>
+      <div class="col-12 col-md-7 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <span id="sim-stage-tag" class="mono-num" style="font-size: 0.72rem; color: #5EEAD4; font-weight: 700; text-transform: uppercase;">ETAPA 1 · INGESTA</span>
+            <span id="sim-stage-libs" class="mono-num" style="font-size: 0.72rem; color: #93C5FD; background: #1E293B; padding: 0.2rem 0.55rem; border-radius: 4px; border: 1px solid #334155;">WebRTC · Canvas 2D · PyMuPDF</span>
+          </div>
+          <h4 id="sim-stage-title" style="font-size: 1.1rem; color: #FFFFFF; margin-bottom: 0.45rem;">Captura de Cámara o Documento PDF</h4>
+          <p id="sim-stage-desc" style="font-size: 0.84rem; color: #CBD5E1; line-height: 1.55; margin-bottom: 0.85rem;"></p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.55rem;">
+          <div style="background: #1E293B; border: 1px solid #334155; border-radius: 6px; padding: 0.55rem 0.75rem;">
+            <div class="mono-num" style="font-size: 0.68rem; color: #94A3B8;">ENTRADA AL NODO (TENSOR / ARCHIVO)</div>
+            <div id="sim-stage-in" class="mono-num" style="font-size: 0.78rem; color: #F8FAFC; font-weight: 600; margin-top: 0.15rem;"></div>
+          </div>
+          <div style="background: #1E293B; border: 1px solid #334155; border-radius: 6px; padding: 0.55rem 0.75rem;">
+            <div class="mono-num" style="font-size: 0.68rem; color: #94A3B8;">SALIDA TRANSFORMADA</div>
+            <div id="sim-stage-out" class="mono-num" style="font-size: 0.78rem; color: #5EEAD4; font-weight: 600; margin-top: 0.15rem;"></div>
+          </div>
+          <div style="background: #1E293B; border: 1px solid #334155; border-radius: 6px; padding: 0.55rem 0.75rem;">
+            <div class="mono-num" style="font-size: 0.68rem; color: #94A3B8;">MODULO / ARCHIVO FUENTE</div>
+            <div id="sim-stage-file" class="mono-num" style="font-size: 0.78rem; color: #93C5FD; font-weight: 600; margin-top: 0.15rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metricas de Entrenamiento del Modelo Local + Ultimas Inferencias -->
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="corp-surface p-4 h-100">
+      <h3 style="font-size: 1rem; color: #0F172A; margin-bottom: 0.25rem;">Metricas de Entrenamiento Local</h3>
+      <p style="font-size: 0.76rem; color: #64748B; margin-bottom: 1rem;">
+        Evaluacion estratificada 80/20 sobre dataset sintetico calibrado.
+      </p>
+
+      {% if metricas_ia %}
+        <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.85rem; background: #F8FAFC; margin-bottom: 0.85rem;">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span style="font-size: 0.8rem; font-weight: 700; color: #0F172A;">Calidad Optica (RandomForest)</span>
+            <span class="mono-num" style="font-size: 0.78rem; font-weight: 700; color: #0F766E;">
+              ACC {{ metricas_ia.modelo_calidad_random_forest.accuracy|floatformat:4 }}
+            </span>
+          </div>
+          <div class="mono-num" style="font-size: 0.73rem; color: #475569;">
+            Estimadores: {{ metricas_ia.modelo_calidad_random_forest.n_estimators }} · Muestras: {{ metricas_ia.modelo_calidad_random_forest.total_muestras }} · F1: {{ metricas_ia.modelo_calidad_random_forest.f1_macro|floatformat:4 }}
+          </div>
+        </div>
+
+        <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.85rem; background: #F8FAFC;">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span style="font-size: 0.8rem; font-weight: 700; color: #0F172A;">Clasificador NLP (TF-IDF + LR)</span>
+            <span class="mono-num" style="font-size: 0.78rem; font-weight: 700; color: #1E3A8A;">
+              ACC {{ metricas_ia.clasificador_documentos_tfidf_lr.accuracy|floatformat:4 }}
+            </span>
+          </div>
+          <div class="mono-num" style="font-size: 0.73rem; color: #475569;">
+            Clases: 5 · Muestras: {{ metricas_ia.clasificador_documentos_tfidf_lr.total_muestras }} · F1: {{ metricas_ia.clasificador_documentos_tfidf_lr.f1_macro|floatformat:4 }}
+          </div>
+        </div>
+      {% else %}
+        <div style="font-size: 0.82rem; color: #64748B;">
+          Ejecute <code>python manage.py preparar_sistema</code> para generar metricas de entrenamiento.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="corp-surface p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h3 style="font-size: 1rem; color: #0F172A; margin: 0;">Bitacora de Inferencias Recientes</h3>
+          <span style="font-size: 0.76rem; color: #64748B;">Ultimos 10 documentos procesados por el motor local</span>
+        </div>
+        <a href="{% url 'panel_admin:dashboard' %}" class="btn-gov btn-gov-secondary" style="min-height: 34px; padding: 0.35rem 0.85rem; font-size: 0.78rem;">
+          Ir a Mesa Forense
+        </a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table-forense" style="font-size: 0.82rem;">
+          <thead>
+            <tr>
+              <th style="padding: 0.65rem 0.75rem;">Folio</th>
+              <th style="padding: 0.65rem 0.75rem;">Documento</th>
+              <th style="padding: 0.65rem 0.75rem;">Conf. NLP</th>
+              <th style="padding: 0.65rem 0.75rem;">Calidad</th>
+              <th style="padding: 0.65rem 0.75rem;">ELA</th>
+              <th style="padding: 0.65rem 0.75rem;">Estatus</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in ultimas_inferencias %}
+            <tr>
+              <td class="mono-num fw-bold" style="padding: 0.6rem 0.75rem; color: #1E3A8A;">{{ doc.aspirante.folio }}</td>
+              <td style="padding: 0.6rem 0.75rem;">{{ doc.tipo_documento }}</td>
+              <td class="mono-num" style="padding: 0.6rem 0.75rem;">{{ doc.confianza_ia|floatformat:1 }}%</td>
+              <td class="mono-num" style="padding: 0.6rem 0.75rem;">{{ doc.puntaje_calidad|floatformat:1 }}%</td>
+              <td class="mono-num" style="padding: 0.6rem 0.75rem;">{{ doc.anomalia_ela|floatformat:2 }}</td>
+              <td style="padding: 0.6rem 0.75rem;">
+                {% if doc.estatus_validacion == 'VALIDO' %}
+                  <span class="gov-badge" style="background: #F0FDFA; color: #0F766E; border-color: #99F6E4;">VALIDO</span>
+                {% else %}
+                  <span class="gov-badge" style="background: #F8FAFC; color: #475569; border-color: #CBD5E1;">{{ doc.estatus_validacion }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 2rem; color: #64748B;">
+                Aun no hay inferencias registradas en la base de datos.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="{% static 'js/telemetry-ui.js' %}?v=20261130f"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const CHART_DATA = {{ chart_payload_json|safe }};
+
+  const NN_NODES_META = {
+    input_doc: {
+      module: "camera-kyc.js / ocr_classifier.py",
+      title: "Captura Documental Multimodal",
+      desc: "Capa de ingesta. Recibe fotografias WebRTC recortadas al marco guia o PDFs oficiales; si el PDF es escaneado (<30 chars), rasteriza a 400 DPI con PyMuPDF.",
+      input: "JPG / PNG / PDF (<= 15 MB)",
+      arch: "WebRTC Canvas + PyMuPDF",
+      output: "Imagen BGR / Texto Nativo",
+      exec: "100% Local (On-Premise)",
+      metric: "{{ total_documentos }} documentos procesados"
+    },
+    input_bio: {
+      module: "camera-kyc.js",
+      title: "Captura Biometrica en Vivo",
+      desc: "Adquisicion de retrato frontal mediante camara de usuario con guia ovalada para verificacion 1:1 de identidad.",
+      input: "Stream Video 1080p",
+      arch: "WebRTC MediaDevices",
+      output: "Selfie JPEG 95%",
+      exec: "100% Local (Navegador -> Servidor)",
+      metric: "{{ total_biometrias }} verificaciones faciales"
+    },
+    scanner: {
+      module: "ai_engine/scanner.py",
+      title: "Escaner Geometrico OpenCV",
+      desc: "Filtro bilateral para suprimir vetas de fondo, Canny + Otsu con exclusion de sub-cuadros QR, homografia warpPerspective, auto-rotacion horizontal y CLAHE LAB.",
+      input: "Imagen BGR cruda",
+      arch: "OpenCV Computer Vision",
+      output: "Documento Rectificado + CLAHE",
+      exec: "CPU Local",
+      metric: "Rectificacion automatica activa"
+    },
+    forensics: {
+      module: "ai_engine/forensics.py",
+      title: "Extraccion Optica + Forense ELA",
+      desc: "Calcula 6 descriptores (Laplaciano global, cuadrantes 2x2, Sobel, desviacion de luminancia, % sobre/subexposicion) y Error Level Analysis JPEG 90%.",
+      input: "Imagen rectificada",
+      arch: "Descriptores 6-D + Pillow ELA",
+      output: "Vector R^6 + Indice ELA",
+      exec: "CPU Local",
+      metric: "ELA promedio: {{ promedio_ela }}"
+    },
+    easyocr: {
+      module: "ai_engine/ocr_classifier.py",
+      title: "EasyOCR Neuronal (CRAFT + BiLSTM)",
+      desc: "Detector de regiones CRAFT y red convolucional-recurrente con decodificacion Beam Search (beamWidth=5) y reintento por rotacion 180/90 grados.",
+      input: "Imagen rectificada RGB",
+      arch: "PyTorch CRAFT + ResNet/BiLSTM + CTC",
+      output: "Texto + Bounding Boxes + Conf.",
+      exec: "PyTorch CPU Local",
+      metric: "Confianza promedio: {{ promedio_confianza }}%"
+    },
+    retinaface: {
+      module: "ai_engine/biometrics.py",
+      title: "Detector Facial RetinaFace",
+      desc: "Localizacion facial multiescala con alineacion por puntos clave oculares sobre el retrato impreso de la INE y sobre la selfie en vivo.",
+      input: "INE Anverso + Selfie",
+      arch: "RetinaFace (Single-Shot)",
+      output: "Rostros alineados 112x112",
+      exec: "DeepFace Local",
+      metric: "Recorte automatico en media/rostros/"
+    },
+    randomforest: {
+      module: "ai_engine/forensics.py",
+      title: "Clasificador de Calidad RandomForest",
+      desc: "Ensamble de 200 arboles de decision hibridado con metricas fisicas reales para aprobar fotos nitidas de celular y rechazar desenfoque o flash.",
+      input: "Vector R^6 de calidad",
+      arch: "RandomForestClassifier (n=200)",
+      output: "Puntaje Calidad 0-100%",
+      exec: "Scikit-learn Local (.joblib)",
+      metric: "Calidad promedio: {{ promedio_calidad }}%"
+    },
+    nlp_rules: {
+      module: "ocr_classifier.py + identity_rules.py",
+      title: "Clasificador NLP + Reglas de Identidad",
+      desc: "Vectorizador TF-IDF (1-3 n-grams) + Regresion Logistica (5 clases), extraccion Zero-Typing de apellidos compuestos y cruce difuso RapidFuzz >= 85%.",
+      input: "Texto normalizado NFKD",
+      arch: "TF-IDF + LogisticRegression + RapidFuzz",
+      output: "Clase Documental + Entidades",
+      exec: "Scikit-learn Local (.joblib)",
+      metric: "Tasa de validacion: {{ tasa_validacion_doc }}%"
+    },
+    arcface: {
+      module: "ai_engine/biometrics.py",
+      title: "Reconocimiento Facial ArcFace 512-D",
+      desc: "Proyeccion de ambos rostros a embeddings de 512 dimensiones en hiperesfera angular y medicion por distancia coseno con umbral tau=0.68.",
+      input: "2 Rostros alineados 112x112",
+      arch: "ResNet-100 ArcFace (Additive Angular Margin)",
+      output: "Distancia Coseno + Similitud %",
+      exec: "TensorFlow / DeepFace Local",
+      metric: "Similitud media: {{ promedio_similitud }}% (d={{ promedio_distancia }})"
+    },
+    pipeline: {
+      module: "ai_engine/pipeline.py",
+      title: "Orquestador Maestro y Semaforo XAI",
+      desc: "Integra los 4 pilares (20% Calidad + 20% NLP + 30% Identidad + 30% Biometria), genera mapa visual XAI y emite Pase QR con firma SHA-256 si >= 90%.",
+      input: "Salidas de los 4 pilares",
+      arch: "Pipeline Determinista + SHA-256",
+      output: "Semaforo + QR + JSON Forense",
+      exec: "Servidor Django Local",
+      metric: "Integridad media: {{ promedio_integridad }}%"
+    }
+  };
+
+  function seleccionarNodoNN(nodeKey, groupEl) {
+    document.querySelectorAll(".nn-node-group").forEach((g) => g.classList.remove("active"));
+    if (groupEl) groupEl.classList.add("active");
+
+    const meta = NN_NODES_META[nodeKey];
+    if (!meta) return;
+
+    document.getElementById("nn-ins-module").textContent = meta.module;
+    document.getElementById("nn-ins-title").textContent = meta.title;
+    document.getElementById("nn-ins-desc").textContent = meta.desc;
+    document.getElementById("nn-ins-in").textContent = meta.input;
+    document.getElementById("nn-ins-arch").textContent = meta.arch;
+    document.getElementById("nn-ins-out").textContent = meta.output;
+    document.getElementById("nn-ins-exec").textContent = meta.exec;
+    document.getElementById("nn-ins-metric").textContent = meta.metric;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.color = "#475569";
+
+    // 1. Grafica de barras por tipo documental (Tonos Azul Ejecutivo y Gris Acero)
+    new Chart(document.getElementById("chart-docs-tipo"), {
+      type: "bar",
+      data: {
+        labels: CHART_DATA.tipos_labels,
+        datasets: [
+          {
+            label: "Validos",
+            data: CHART_DATA.tipos_validos,
+            backgroundColor: "#1E3A8A",
+            borderRadius: 4
+          },
+          {
+            label: "Con Observacion / Rechazo",
+            data: CHART_DATA.tipos_observados,
+            backgroundColor: "#94A3B8",
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: "#E2E8F0" } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // 2. Grafica horizontal de los 4 pilares
+    new Chart(document.getElementById("chart-pilares"), {
+      type: "bar",
+      data: {
+        labels: ["Calidad / ELA", "Clasificacion NLP", "Identidad INE", "Biometria ArcFace"],
+        datasets: [
+          {
+            label: "Promedio Obtenido",
+            data: CHART_DATA.pilares_promedio,
+            backgroundColor: "#0F766E",
+            borderRadius: 4
+          },
+          {
+            label: "Maximo Ponderado",
+            data: CHART_DATA.pilares_maximo,
+            backgroundColor: "#E2E8F0",
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: {
+          x: { beginAtZero: true, max: 35, grid: { color: "#E2E8F0" } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    // 3. Grafica Donut Corporativa del Semaforo
+    new Chart(document.getElementById("chart-semaforo"), {
+      type: "doughnut",
+      data: {
+        labels: CHART_DATA.estatus_labels,
+        datasets: [
+          {
+            data: CHART_DATA.estatus_values,
+            backgroundColor: ["#0F766E", "#1E3A8A", "#B45309", "#334155", "#CBD5E1"],
+            borderWidth: 2,
+            borderColor: "#FFFFFF"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "66%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: { boxWidth: 11, font: { size: 11 } }
+          }
+        }
+      }
+    });
+  });
+  const SIM_PASOS = [
+    {
+      tag: "ETAPA 01 · CAPTURA / ESCANEO",
+      libs: "WebRTC · Canvas 2D · FaceDetector · PyMuPDF",
+      file: "static/js/camera-kyc.js · pipeline.py",
+      title: "1. Captura en Vivo o Carga de PDF",
+      desc: "El navegador analiza brillo, nitidez Laplaciana y estabilidad cada 170 ms. Al detectar 6 cuadros estables, dispara JPEG 95% (o PyMuPDF rasteriza PDFs escaneados a 400 DPI).",
+      inTxt: "Stream Cámara 1080p / PDF <= 15 MB",
+      outTxt: "captura_original.jpg + texto_nativo_pdf",
+      substeps: [
+        "[1] getUserMedia(1080x1440 / 1920x1080) + espejo scaleX(-1)",
+        "[2] Canvas 160px: luma [45..238], Laplaciano >= 5.5, delta <= 7.0",
+        "[3] 6/6 frames estables -> canvas.toBlob('image/jpeg', 0.95)",
+        "[4] Si PDF: PyMuPDF fitz.open() -> texto nativo o 400 DPI"
+      ],
+      svg: `<svg viewBox="0 0 260 130" width="100%" height="125"><rect x="20" y="12" width="220" height="106" rx="8" fill="#0F172A" stroke="#10B981" stroke-width="2"/><rect x="52" y="26" width="156" height="78" rx="6" fill="#1E293B" stroke="#10B981" stroke-dasharray="6 3"/><line x1="52" y1="65" x2="208" y2="65" stroke="#5EEAD4" stroke-width="1.2" opacity="0.7"/><text x="130" y="56" text-anchor="middle" fill="#10B981" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">AUTO-ENCUADRE 100%</text><text x="130" y="79" text-anchor="middle" fill="#CBD5E1" font-size="8.2" font-family="JetBrains Mono, monospace">6/6 frames estables · JPEG 95%</text></svg>`
+    },
+    {
+      tag: "ETAPA 02 · ESCANER GEOMETRICO",
+      libs: "OpenCV (cv2) · NumPy",
+      file: "ai_engine/scanner.py",
+      title: "2. Detección de Bordes y Rectificación",
+      desc: "Se aplica filtro bilateral, Canny + Otsu en canal L (LAB) y approxPolyDP para aislar la credencial. getPerspectiveTransform + warpPerspective enderezan la INE a 1000x630 y CLAHE mejora el contraste.",
+      inTxt: "Imagen cruda BGR (h x w x 3)",
+      outTxt: "INE rectificada (1000x630x3) + CLAHE LAB",
+      substeps: [
+        "[1] cv2.bilateralFilter(9, 75, 75) + Canny(35, 130)",
+        "[2] Respaldo Otsu LAB + approxPolyDP (ratio 1.22..2.25)",
+        "[3] Expansion +1.5% esquinas + warpPerspective(1000, 630)",
+        "[4] CLAHE(clipLimit=2.0) + fastNlMeansDenoisingColored"
+      ],
+      svg: `<svg viewBox="0 0 260 130" width="100%" height="125"><polygon points="28,34 112,20 120,104 34,112" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3"/><text x="74" y="70" text-anchor="middle" fill="#FCD34D" font-size="8" font-family="JetBrains Mono, monospace">CANNY+OTSU</text><line x1="126" y1="65" x2="146" y2="65" stroke="#2563EB" stroke-width="2"/><rect x="152" y="25" width="94" height="80" rx="5" fill="#1E3A8A" stroke="#5EEAD4" stroke-width="2"/><text x="199" y="62" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">1000 x 630</text><text x="199" y="77" text-anchor="middle" fill="#5EEAD4" font-size="8" font-family="JetBrains Mono, monospace">CLAHE OK</text></svg>`
+    },
+    {
+      tag: "ETAPA 03 · CALIDAD Y FORENSE",
+      libs: "Scikit-learn · Joblib · Pillow (ELA)",
+      file: "ai_engine/forensics.py",
+      title: "3. Auditoría Óptica RandomForest + ELA",
+      desc: "Extrae el vector R^6 (Laplaciano global/cuadrantes 2x2, Sobel, luminancia y exposición) para el RandomForest (200 árboles) y recompresión JPEG 90% para detectar alteraciones ELA.",
+      inTxt: "Documento rectificado BGR",
+      outTxt: "Puntaje Calidad (0-100%) + Índice ELA",
+      substeps: [
+        "[1] Vector R^6: Laplaciano, min-cuadrante, Sobel, std_luma",
+        "[2] RandomForestClassifier(n_estimators=200).predict_proba()",
+        "[3] Pillow save(quality=90) -> absdiff ELA medio",
+        "[4] Pilar 1 ponderado al 20% del Índice de Integridad"
+      ],
+      svg: `<svg viewBox="0 0 260 130" width="100%" height="125"><rect x="18" y="18" width="224" height="94" rx="8" fill="#0F172A" stroke="#334155"/><text x="32" y="40" fill="#93C5FD" font-size="8.5" font-family="JetBrains Mono, monospace">Vector R^6 -> RandomForest(n=200)</text><rect x="32" y="50" width="196" height="10" rx="5" fill="#1E293B"/><rect x="32" y="50" width="178" height="10" rx="5" fill="#10B981"/><text x="32" y="78" fill="#CBD5E1" font-size="8.5" font-family="JetBrains Mono, monospace">ELA JPEG 90%: Sin alteración digital</text><text x="32" y="96" fill="#5EEAD4" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">PILAR 1 (20%) -> VALIDADO</text></svg>`
+    },
+    {
+      tag: "ETAPA 04 · OCR NEURONAL",
+      libs: "EasyOCR · PyTorch · Torchvision",
+      file: "ai_engine/ocr_classifier.py",
+      title: "4. Lectura de Texto (CRAFT + BiLSTM + CTC)",
+      desc: "La red CRAFT localiza líneas de texto y la red ResNet+BiLSTM decodifica caracteres mediante Beam Search (beamWidth=5), con reintento automático a 90°/180° si es necesario.",
+      inTxt: "Imagen RGB rectificada",
+      outTxt: "Texto OCR + Bounding Boxes + Confianza",
+      substeps: [
+        "[1] CRAFT detecta regiones poligonales de texto",
+        "[2] ResNet + BiLSTM + CTC (decoder='beamsearch', width=5)",
+        "[3] Reintento automatico 180/90 grados si < 35 chars",
+        "[4] Fusion con texto nativo PyMuPDF si es PDF digital"
+      ],
+      svg: `<svg viewBox="0 0 260 130" width="100%" height="125"><rect x="20" y="16" width="220" height="98" rx="8" fill="#0F172A" stroke="#3B82F6"/><rect x="34" y="28" width="192" height="16" rx="3" fill="none" stroke="#10B981" stroke-width="1.4"/><text x="40" y="39" fill="#E2E8F0" font-size="8" font-family="JetBrains Mono, monospace">NOMBRE: HERNANDEZ LOZANO...</text><rect x="34" y="52" width="160" height="16" rx="3" fill="none" stroke="#10B981" stroke-width="1.4"/><text x="40" y="63" fill="#E2E8F0" font-size="8" font-family="JetBrains Mono, monospace">CURP: HELJ050530HNLRZSA1</text><rect x="34" y="76" width="192" height="16" rx="3" fill="none" stroke="#5EEAD4" stroke-width="1.4"/><text x="40" y="87" fill="#5EEAD4" font-size="8" font-family="JetBrains Mono, monospace">IDMEX2486442730&lt;&lt;0508...</text></svg>`
+    },
+    {
+      tag: "ETAPA 05 · NLP Y REGLAS DE IDENTIDAD",
+      libs: "Scikit-learn (TF-IDF + LR) · RapidFuzz",
+      file: "ocr_classifier.py · identity_rules.py",
+      title: "5. Clasificación Documental y Cotejo Difuso",
+      desc: "TF-IDF (n-grams 1-3) + Regresión Logística clasifican el documento entre 5 clases (con regla estructural MRZ para INE Reverso) y RapidFuzz coteja nombre >= 85% y CURP exacta contra la INE Ancla.",
+      inTxt: "Texto normalizado NFKD",
+      outTxt: "Clase Documental + Entidades + Pilares 2 y 3",
+      substeps: [
+        "[1] Normalizacion NFKD + regex MRZ (IDMEX / <<)",
+        "[2] TfidfVectorizer(1,3) -> LogisticRegression (5 clases)",
+        "[3] Zero-Typing: Nombre, CURP, Domicilio, Clave Elector",
+        "[4] RapidFuzz token_set_ratio >= 85% vs INE Ancla"
+      ],
+      svg: `<svg viewBox="0 0 260 130" width="100%" height="125"><rect x="18" y="18" width="224" height="94" rx="8" fill="#0F172A" stroke="#334155"/><text x="32" y="40" fill="#93C5FD" font-size="8.5" font-family="JetBrains Mono, monospace">TF-IDF + LR -> Clase: INE_REVERSO</text><text x="32" y="60" fill="#CBD5E1" font-size="8.5" font-family="JetBrains Mono, monospace">RapidFuzz vs Ancla: 100.0% (&gt;=85%)</text><text x="32" y="80" fill="#CBD5E1" font-size="8.5" font-family="JetBrains Mono, monospace">CURP exacta: COINCIDE</text><text x="32" y="98" fill="#5EEAD4" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">PILARES 2 &amp; 3 (50%) -> OK</text></svg>`
+    },
+    {
+      tag: "ETAPA 06 · BIOMETRIA FACIAL 512-D",
+      libs: "DeepFace · TensorFlow · RetinaFace · ArcFace",
+      file: "ai_engine/biometrics.py",
+      title: "6. Alineación Facial y Embeddings 512-D",
+      desc: "RetinaFace recorta y alinea (112x112) el rostro de la INE y la selfie en vivo. ArcFace ResNet-100 proyecta ambos a vectores de 512 dimensiones y calcula la distancia coseno (umbral tau=0.68).",
+      inTxt: "Retrato INE + Selfie en vivo",
+      outTxt: "Distancia Coseno + Similitud % (Pilar 4)",
+      substeps: [
+        "[1] RetinaFace detecta rostro y puntos oculares en INE",
+        "[2] Alineacion y recorte normalizado a 112x112 px",
+        "[3] ArcFace ResNet-100 genera 2 embeddings en R^512",
+        "[4] Distancia coseno <= 0.68 -> Pilar 4 (30%) aprobado"
+      ],
+      svg: `<svg viewBox="0 0 260 130" width="100%" height="125"><rect x="24" y="22" width="66" height="82" rx="6" fill="#1E293B" stroke="#3B82F6"/><circle cx="57" cy="54" r="16" fill="none" stroke="#93C5FD" stroke-width="1.5"/><text x="57" y="95" text-anchor="middle" fill="#93C5FD" font-size="7.5" font-family="JetBrains Mono, monospace">INE 112px</text><line x1="94" y1="62" x2="166" y2="62" stroke="#10B981" stroke-width="2" stroke-dasharray="4 3"/><text x="130" y="54" text-anchor="middle" fill="#5EEAD4" font-size="8" font-weight="700" font-family="JetBrains Mono, monospace">cos &lt;= 0.68</text><text x="130" y="77" text-anchor="middle" fill="#CBD5E1" font-size="7.5" font-family="JetBrains Mono, monospace">512-D</text><rect x="170" y="22" width="66" height="82" rx="6" fill="#1E293B" stroke="#10B981"/><circle cx="203" cy="54" r="16" fill="none" stroke="#5EEAD4" stroke-width="1.5"/><text x="203" y="95" text-anchor="middle" fill="#5EEAD4" font-size="7.5" font-family="JetBrains Mono, monospace">SELFIE</text></svg>`
+    },
+    {
+      tag: "ETAPA 07 · SELLADO Y DICTAMEN FINAL",
+      libs: "Django ORM · MySQL 8 · hashlib · qrcode",
+      file: "ai_engine/pipeline.py",
+      title: "7. Índice de Integridad, SHA-256 y Pase QR",
+      desc: "El orquestador suma los 4 pilares (20+20+30+30), guarda el expediente en MySQL 8, genera el Pase Digital QR con firma criptográfica SHA-256 y lo habilita en /panel/ para Servicios Escolares.",
+      inTxt: "Salidas de los 4 pilares",
+      outTxt: "Expediente sellado + Pase QR + /panel/",
+      substeps: [
+        "[1] Suma ponderada: Calidad(20) + NLP(20) + ID(30) + Bio(30)",
+        "[2] Renderizado XAI en media/auditados_xai/ + JSON",
+        "[3] hashlib.sha256() + qrcode.make() si puntaje >= 90%",
+        "[4] Persistencia transaccional en MySQL 8 -> /panel/"
+      ],
+      svg: `<svg viewBox="0 0 260 130" width="100%" height="125"><rect x="18" y="16" width="224" height="98" rx="8" fill="#0F172A" stroke="#10B981" stroke-width="1.8"/><text x="32" y="38" fill="#5EEAD4" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">INTEGRIDAD TOTAL: 96.2%</text><text x="32" y="56" fill="#CBD5E1" font-size="8" font-family="JetBrains Mono, monospace">SHA-256: 8f4a9c...e31b (Sellado)</text><text x="32" y="74" fill="#CBD5E1" font-size="8" font-family="JetBrains Mono, monospace">MySQL 8: Expediente + Docs guardados</text><rect x="32" y="84" width="196" height="18" rx="4" fill="#1E3A8A"/><text x="130" y="96" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="700" font-family="JetBrains Mono, monospace">PASE DIGITAL QR EMITIDO</text></svg>`
+    }
+  ];
+
+  let simIdx = 0;
+  let simTimer = null;
+  let simPlaying = true;
+  let simIntervalMs = 2600;
+  const SIM_X_POS = [80, 240, 400, 560, 720, 880, 1040];
+
+  function renderizarPasoSimulacion(idx) {
+    simIdx = idx;
+    const p = SIM_PASOS[idx];
+    const targetX = SIM_X_POS[idx];
+
+    const packet = document.getElementById("sim-packet");
+    const activeLine = document.getElementById("sim-active-line");
+    const progBar = document.getElementById("sim-progress-bar");
+    const badge = document.getElementById("sim-step-badge");
+
+    if (packet) packet.style.transform = `translateX(${targetX - 80}px)`;
+    if (activeLine) activeLine.setAttribute("x2", String(targetX));
+    if (progBar) progBar.style.width = `${Math.round(((idx + 1) / SIM_PASOS.length) * 100)}%`;
+    if (badge) badge.textContent = `PASO ${idx + 1} / ${SIM_PASOS.length}`;
+
+    document.querySelectorAll(".sim-stage-node").forEach((g) => {
+      const gIdx = Number(g.getAttribute("data-idx"));
+      const circle = g.querySelector("circle");
+      const text = g.querySelector("text");
+      if (gIdx === idx) {
+        circle.setAttribute("fill", "#1E3A8A");
+        circle.setAttribute("stroke", "#FFFFFF");
+        text.setAttribute("fill", "#FFFFFF");
+      } else if (gIdx < idx) {
+        circle.setAttribute("fill", "#0F766E");
+        circle.setAttribute("stroke", "#FFFFFF");
+        text.setAttribute("fill", "#FFFFFF");
+      } else {
+        circle.setAttribute("fill", "#FFFFFF");
+        circle.setAttribute("stroke", "#94A3B8");
+        text.setAttribute("fill", "#0F172A");
+      }
+    });
+
+    document.getElementById("sim-visual-box").innerHTML = p.svg;
+    document.getElementById("sim-stage-tag").textContent = p.tag;
+    document.getElementById("sim-stage-libs").textContent = p.libs;
+    document.getElementById("sim-stage-title").textContent = p.title;
+    document.getElementById("sim-stage-desc").textContent = p.desc;
+    document.getElementById("sim-stage-in").textContent = p.inTxt;
+    document.getElementById("sim-stage-out").textContent = p.outTxt;
+    document.getElementById("sim-stage-file").textContent = p.file;
+
+    const subEl = document.getElementById("sim-substeps");
+    if (subEl) {
+      subEl.innerHTML = (p.substeps || [])
+        .map((line, i) => `<div style="color:${i === p.substeps.length - 1 ? "#5EEAD4" : "#CBD5E1"};">${line}</div>`)
+        .join("");
+    }
+  }
+
+  function iniciarLoopSimulacion() {
+    if (simTimer) clearInterval(simTimer);
+    simTimer = setInterval(() => {
+      if (!simPlaying) return;
+      renderizarPasoSimulacion((simIdx + 1) % SIM_PASOS.length);
+    }, simIntervalMs);
+  }
+
+  function toggleSimulacionFlujo() {
+    simPlaying = !simPlaying;
+    const btn = document.getElementById("sim-toggle-btn");
+    if (btn) btn.textContent = simPlaying ? "Pausar" : "Reproducir";
+  }
+
+  function pasoAnteriorSimulacion() {
+    const prev = (simIdx - 1 + SIM_PASOS.length) % SIM_PASOS.length;
+    renderizarPasoSimulacion(prev);
+    iniciarLoopSimulacion();
+  }
+
+  function pasoSiguienteSimulacion() {
+    const next = (simIdx + 1) % SIM_PASOS.length;
+    renderizarPasoSimulacion(next);
+    iniciarLoopSimulacion();
+  }
+
+  function alternarVelocidadSimulacion() {
+    const btn = document.getElementById("sim-speed-btn");
+    if (simIntervalMs === 2600) {
+      simIntervalMs = 4500;
+      if (btn) btn.textContent = "0.5x";
+    } else if (simIntervalMs === 4500) {
+      simIntervalMs = 1300;
+      if (btn) btn.textContent = "2x";
+    } else {
+      simIntervalMs = 2600;
+      if (btn) btn.textContent = "1x";
+    }
+    iniciarLoopSimulacion();
+  }
+
+  function reiniciarSimulacionFlujo() {
+    simPlaying = true;
+    const btn = document.getElementById("sim-toggle-btn");
+    if (btn) btn.textContent = "Pausar";
+    renderizarPasoSimulacion(0);
+    iniciarLoopSimulacion();
+  }
+
+  function irAPasoSimulacion(idx) {
+    renderizarPasoSimulacion(idx);
+    iniciarLoopSimulacion();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    renderizarPasoSimulacion(0);
+    iniciarLoopSimulacion();
+  });
+</script>
+</body>
+</html>

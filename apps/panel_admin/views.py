@@ -4,13 +4,19 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db.models import Avg, Count, Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
+from ai_engine.loader import get_ai_loader
 from ai_engine.pipeline import generar_qr_y_hash_aspirante
-from apps.aspirantes.models import Aspirante, AuditoriaDictamen
+from apps.aspirantes.models import (
+    Aspirante,
+    AuditoriaDictamen,
+    DocumentoExpediente,
+    ValidacionBiometrica,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -255,3 +261,259 @@ def api_dictamen_manual_view(request: HttpRequest, aspirante_id: int) -> JsonRes
             "mensaje": mensaje,
         }
     )
+
+
+@login_required
+@require_GET
+def dashboard_ia_red_neuronal_view(request: HttpRequest) -> HttpResponse:
+    """
+    Dashboard Ejecutivo de Arquitectura de Red Neuronal Local y Telemetria Estadistica.
+    Visualiza el flujo completo de procesamiento de datos en el motor local (OpenCV, RF+ELA,
+    EasyOCR+TF-IDF/LR, RetinaFace+ArcFace) junto con estadisticas reales de inferencia.
+    """
+    if not request.user.is_staff:
+        return redirect("aspirantes:bienvenida")
+
+    loader = get_ai_loader()
+    loader.cargar_modelos_joblib()
+
+    total_expedientes = Aspirante.objects.count()
+    total_documentos = DocumentoExpediente.objects.count()
+    total_biometrias = ValidacionBiometrica.objects.count()
+
+    agg_asp = Aspirante.objects.aggregate(avg_integridad=Avg("puntaje_integridad"))
+    agg_doc = DocumentoExpediente.objects.aggregate(
+        avg_calidad=Avg("puntaje_calidad"),
+        avg_confianza=Avg("confianza_ia"),
+        avg_ela=Avg("anomalia_ela"),
+    )
+    agg_bio = ValidacionBiometrica.objects.aggregate(
+        avg_similitud=Avg("similitud_porcentaje"),
+        avg_distancia=Avg("distancia_coseno"),
+    )
+
+    docs_validos_count = DocumentoExpediente.objects.filter(estatus_validacion="VALIDO").count()
+    tasa_validacion_doc = (
+        round((docs_validos_count / total_documentos) * 100.0, 1)
+        if total_documentos > 0
+        else 0.0
+    )
+
+    aprobados_auto = Aspirante.objects.filter(estatus_general="APROBADO_AUTO").count()
+    aprobados_manual = Aspirante.objects.filter(estatus_general="APROBADO_MANUAL").count()
+    revision_manual = Aspirante.objects.filter(estatus_general="REVISION_MANUAL").count()
+    rechazados = Aspirante.objects.filter(estatus_general="RECHAZADO").count()
+    en_proceso = Aspirante.objects.filter(estatus_general="EN_PROCESO").count()
+
+    # Desglose por tipo documental para grafica corporativa
+    tipos_orden = [
+        ("INE_ANVERSO", "INE Anverso"),
+        ("INE_REVERSO", "INE Reverso"),
+        ("ACTA_NACIMIENTO", "Acta Nacimiento"),
+        ("CURP", "Constancia CURP"),
+        ("COMPROBANTE_DOMICILIO", "Comp. Domicilio"),
+    ]
+    labels_tipos = []
+    serie_validos = []
+    serie_observados = []
+    for codigo_t, etiqueta_t in tipos_orden:
+        labels_tipos.append(etiqueta_t)
+        v_cnt = DocumentoExpediente.objects.filter(
+            tipo_documento=codigo_t, estatus_validacion="VALIDO"
+        ).count()
+        o_cnt = DocumentoExpediente.objects.filter(tipo_documento=codigo_t).exclude(
+            estatus_validacion="VALIDO"
+        ).count()
+        serie_validos.append(v_cnt)
+        serie_observados.append(o_cnt)
+
+    # Promedios de los 4 pilares
+    pilares_suma = [0.0, 0.0, 0.0, 0.0]
+    aspirantes_con_desglose = Aspirante.objects.exclude(desglose_puntaje_json={})
+    cnt_desglose = aspirantes_con_desglose.count()
+    if cnt_desglose > 0:
+        for asp in aspirantes_con_desglose:
+            d = asp.desglose_puntaje_json or {}
+            pilares_suma[0] += float(d.get("calidad_visual_forense_20", 0.0))
+            pilares_suma[1] += float(d.get("clasificacion_documental_20", 0.0))
+            pilares_suma[2] += float(d.get("identidad_ancla_30", 0.0))
+            pilares_suma[3] += float(d.get("biometria_facial_30", 0.0))
+        pilares_promedio = [round(s / cnt_desglose, 2) for s in pilares_suma]
+    else:
+        pilares_promedio = [0.0, 0.0, 0.0, 0.0]
+
+    ultimas_inferencias = list(
+        DocumentoExpediente.objects.select_related("aspirante")
+        .order_by("-actualizado_en")[:10]
+    )
+
+    metricas_ia = {}
+    ruta_metricas = Path(settings.TRAINING_DIR) / "resultados" / "metricas_resumen.json"
+    if ruta_metricas.exists():
+        try:
+            with open(ruta_metricas, "r", encoding="utf-8") as f:
+                metricas_ia = json.load(f)
+        except Exception:
+            metricas_ia = {}
+
+    chart_payload = {
+        "tipos_labels": labels_tipos,
+        "tipos_validos": serie_validos,
+        "tipos_observados": serie_observados,
+        "estatus_labels": [
+            "Aprobado Auto",
+            "Aprobado Manual",
+            "Revision Manual",
+            "Rechazado",
+            "En Proceso",
+        ],
+        "estatus_values": [
+            aprobados_auto,
+            aprobados_manual,
+            revision_manual,
+            rechazados,
+            en_proceso,
+        ],
+        "pilares_promedio": pilares_promedio,
+        "pilares_maximo": [20.0, 20.0, 30.0, 30.0],
+    }
+
+    context = {
+        "active_section": "red_neuronal",
+        "estatus_filtro": "",
+        "total_expedientes": total_expedientes,
+        "total_documentos": total_documentos,
+        "total_biometrias": total_biometrias,
+        "promedio_integridad": round(float(agg_asp["avg_integridad"] or 0.0), 1),
+        "promedio_calidad": round(float(agg_doc["avg_calidad"] or 0.0), 1),
+        "promedio_confianza": round(float(agg_doc["avg_confianza"] or 0.0), 1),
+        "promedio_ela": round(float(agg_doc["avg_ela"] or 0.0), 2),
+        "promedio_similitud": round(float(agg_bio["avg_similitud"] or 0.0), 1),
+        "promedio_distancia": round(float(agg_bio["avg_distancia"] or 0.0), 4),
+        "tasa_validacion_doc": tasa_validacion_doc,
+        "modelos_joblib_listos": loader.modelos_joblib_listos,
+        "easyocr_listo": loader.ocr_reader is not None,
+        "metricas_ia": metricas_ia,
+        "ultimas_inferencias": ultimas_inferencias,
+        "chart_payload_json": json.dumps(chart_payload, ensure_ascii=False),
+    }
+    return render(request, "panel_admin/red_neuronal.html", context)
+
+
+def estadisticas_admin_view(request: HttpRequest) -> HttpResponse:
+    """
+    Vista dedicada exclusivamente a estadisticas detalladas de inscripciones y documentos
+    en lenguaje claro para personal administrativo y Servicios Escolares.
+    """
+    if not request.user.is_staff:
+        return redirect("aspirantes:bienvenida")
+
+    total_expedientes = Aspirante.objects.count()
+    aprobados_auto = Aspirante.objects.filter(estatus_general="APROBADO_AUTO").count()
+    aprobados_manual = Aspirante.objects.filter(estatus_general="APROBADO_MANUAL").count()
+    total_aprobados = aprobados_auto + aprobados_manual
+    por_revisar = Aspirante.objects.filter(estatus_general="REVISION_MANUAL").count()
+    rechazados = Aspirante.objects.filter(estatus_general__in=["RECHAZADO", "RECHAZADO_MANUAL"]).count()
+    incompletos = Aspirante.objects.filter(estatus_general="EN_PROCESO").count()
+
+    tasa_aprobacion = (
+        round((total_aprobados / total_expedientes) * 100.0, 1)
+        if total_expedientes > 0
+        else 0.0
+    )
+
+    total_documentos = DocumentoExpediente.objects.count()
+    docs_validos = DocumentoExpediente.objects.filter(estatus_validacion="VALIDO").count()
+    tasa_validacion_doc = (
+        round((docs_validos / total_documentos) * 100.0, 1)
+        if total_documentos > 0
+        else 0.0
+    )
+
+    tipos_orden = [
+        ("INE_ANVERSO", "INE (Frente)"),
+        ("INE_REVERSO", "INE (Reverso)"),
+        ("ACTA_NACIMIENTO", "Acta de Nacimiento"),
+        ("CURP", "Constancia CURP"),
+        ("COMPROBANTE_DOMICILIO", "Comprobante de Domicilio"),
+    ]
+    desglose_documentos = []
+    labels_tipos = []
+    serie_validos = []
+    serie_observados = []
+
+    for codigo_t, etiqueta_t in tipos_orden:
+        total_t = DocumentoExpediente.objects.filter(tipo_documento=codigo_t).count()
+        validos_t = DocumentoExpediente.objects.filter(
+            tipo_documento=codigo_t, estatus_validacion="VALIDO"
+        ).count()
+        obs_t = total_t - validos_t
+        tasa_t = round((validos_t / total_t) * 100.0, 1) if total_t > 0 else 0.0
+        labels_tipos.append(etiqueta_t)
+        serie_validos.append(validos_t)
+        serie_observados.append(obs_t)
+        desglose_documentos.append({
+            "etiqueta": etiqueta_t,
+            "total": total_t,
+            "validos": validos_t,
+            "observados": obs_t,
+            "tasa": tasa_t,
+        })
+
+    total_biometrias = ValidacionBiometrica.objects.count()
+    biometrias_ok = ValidacionBiometrica.objects.filter(coincide=True).count()
+    agg_bio = ValidacionBiometrica.objects.aggregate(avg_similitud=Avg("similitud_porcentaje"))
+    promedio_coincidencia = round(float(agg_bio["avg_similitud"] or 0.0), 1)
+
+    etiquetas_estatus_doc = {
+        "VALIDO": ("Válido", "gov-badge-emerald"),
+        "DUDOSO": ("Por revisar", "gov-badge-amber"),
+        "RECHAZADO_CALIDAD": ("Imagen borrosa", "gov-badge-crimson"),
+        "RECHAZADO_TIPO": ("Documento incorrecto", "gov-badge-crimson"),
+        "DISCREPANCIA_DATOS": ("Datos no coinciden", "gov-badge-crimson"),
+        "PENDIENTE": ("Pendiente", "gov-badge-slate"),
+    }
+    etiquetas_nombre_doc = dict(tipos_orden)
+
+    actividad_reciente = []
+    for doc in DocumentoExpediente.objects.select_related("aspirante").order_by("-actualizado_en")[:10]:
+        est_texto, est_clase = etiquetas_estatus_doc.get(
+            doc.estatus_validacion, (doc.estatus_validacion, "gov-badge-slate")
+        )
+        actividad_reciente.append({
+            "folio": doc.aspirante.folio,
+            "nombre": doc.aspirante.nombre_completo or doc.aspirante.user.username,
+            "documento": etiquetas_nombre_doc.get(doc.tipo_documento, doc.tipo_documento),
+            "estatus_texto": est_texto,
+            "estatus_clase": est_clase,
+            "fecha": doc.actualizado_en,
+        })
+
+    chart_payload = {
+        "estatus_labels": ["Aprobados", "Por Revisar", "Rechazados", "Incompletos"],
+        "estatus_values": [total_aprobados, por_revisar, rechazados, incompletos],
+        "tipos_labels": labels_tipos,
+        "tipos_validos": serie_validos,
+        "tipos_observados": serie_observados,
+    }
+
+    context = {
+        "active_section": "estadisticas",
+        "estatus_filtro": "",
+        "total_expedientes": total_expedientes,
+        "total_aprobados": total_aprobados,
+        "tasa_aprobacion": tasa_aprobacion,
+        "por_revisar": por_revisar,
+        "rechazados": rechazados,
+        "incompletos": incompletos,
+        "total_documentos": total_documentos,
+        "docs_validos": docs_validos,
+        "tasa_validacion_doc": tasa_validacion_doc,
+        "total_biometrias": total_biometrias,
+        "biometrias_ok": biometrias_ok,
+        "promedio_coincidencia": promedio_coincidencia,
+        "desglose_documentos": desglose_documentos,
+        "actividad_reciente": actividad_reciente,
+        "chart_payload_json": json.dumps(chart_payload, ensure_ascii=False),
+    }
+    return render(request, "panel_admin/estadisticas.html", context)

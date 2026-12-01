@@ -156,7 +156,9 @@ def extraer_datos_ancla_ine(texto_ocr: str) -> Dict:
                 lineas_nombre_crudas.append(resto_misma_linea)
 
             for sub_linea in lineas[idx + 1 : idx + 8]:
-                if any(sw in sub_linea for sw in ["DOMICILIO", "CLAVE", "CURP", "FECHA"]):
+                if re.search(r"DOM[I1]C[I1L]", sub_linea) or any(
+                    sw in sub_linea for sw in ["CLAVE", "CURP", "FECHA", "ELECTOR", "VIGENCIA", "SECCION"]
+                ):
                     break
                 limpia_sub = _limpiar_linea_nombre(sub_linea)
                 if len(limpia_sub) >= 2:
@@ -197,8 +199,8 @@ def extraer_datos_ancla_ine(texto_ocr: str) -> Dict:
     domicilio_extraido = ""
     lineas_dom_crudas = []
     for idx, linea in enumerate(lineas):
-        if "DOMICILIO" in linea:
-            resto_dom = re.sub(r".*DOMICILIO\s*", "", linea).strip()
+        if re.search(r"DOM[I1]C[I1L][A-Z0-9]*", linea):
+            resto_dom = re.sub(r".*DOM[I1]C[I1L][A-Z0-9]*\s*", "", linea).strip()
             resto_dom = re.sub(r"\bMUESTRA\b", "", resto_dom).strip()
             if len(resto_dom) >= 4:
                 lineas_dom_crudas.append(resto_dom)

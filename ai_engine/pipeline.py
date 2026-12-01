@@ -234,6 +234,7 @@ def procesar_documento_pipeline(
         ruta_imagen_trabajo,
         ruta_enderezado,
         forzar_horizontal=es_credencial_ine,
+        omitir_recorte=es_pdf_digital and not es_credencial_ine,
     )
 
     # Paso 3: Calidad visual (RandomForest 6 features) + Forense ELA

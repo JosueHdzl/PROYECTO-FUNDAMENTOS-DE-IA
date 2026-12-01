@@ -44,7 +44,7 @@
   <section id="kyc-panel-3" class="kyc-step-section" style="display: {% if paso_stepper == 3 %}block{% else %}none{% endif %};">
     <div style="margin-bottom: 1.35rem;">
       <h1 style="font-size: 1.55rem; margin-bottom: 0.35rem;">
-        Etapa 1: Captura de Credencial INE (Anverso y Reverso)
+        Captura de Credencial INE (Anverso y Reverso)
       </h1>
       <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 0;">
         Su identificacion oficial establece los datos base del expediente contra los cuales se verificaran sus demas documentos.
@@ -358,7 +358,7 @@
   <section id="kyc-panel-4" class="kyc-step-section" style="display: {% if paso_stepper == 4 %}block{% else %}none{% endif %};">
     <div style="margin-bottom: 1.35rem;">
       <h1 style="font-size: 1.55rem; margin-bottom: 0.35rem;">
-        Etapa 2: Documentos Secundarios Validados contra la INE
+        Documentos Secundarios Validados contra la INE
       </h1>
       <p style="font-size: 0.9rem; color: var(--ink-secondary); margin: 0;">
         Cargue su Acta de Nacimiento, Constancia CURP y Comprobante de Domicilio para completar su expediente.
@@ -372,9 +372,17 @@
           <h3 style="font-size: 0.96rem; margin: 0;">Acta de Nacimiento</h3>
           <span id="badge-ACTA_NACIMIENTO" class="gov-badge gov-badge-slate">Pendiente</span>
         </div>
-        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0;">
+        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0; margin-bottom: 0.5rem;">
           Sube tu acta de nacimiento en PDF o toma una fotografia legible.
         </p>
+        <div style="display: flex; align-items: flex-start; gap: 0.45rem; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.74rem; color: #1E40AF; margin-bottom: 0.35rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span><strong>Recomendado:</strong> tramitar en línea y cargar el archivo PDF.</span>
+        </div>
 
         <div class="doc-preview-stage" id="stage-ACTA_NACIMIENTO">
           <div id="placeholder-ACTA_NACIMIENTO" style="text-align: center; color: #94A3B8; padding: 1.2rem;">
@@ -427,9 +435,17 @@
           <h3 style="font-size: 0.96rem; margin: 0;">Constancia CURP</h3>
           <span id="badge-CURP" class="gov-badge gov-badge-slate">Pendiente</span>
         </div>
-        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0;">
+        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0; margin-bottom: 0.5rem;">
           Sube tu constancia oficial CURP en PDF o fotografia legible.
         </p>
+        <div style="display: flex; align-items: flex-start; gap: 0.45rem; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.74rem; color: #1E40AF; margin-bottom: 0.35rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span><strong>Recomendado:</strong> tramitar en línea y cargar el archivo PDF.</span>
+        </div>
 
         <div class="doc-preview-stage" id="stage-CURP">
           <div id="placeholder-CURP" style="text-align: center; color: #94A3B8; padding: 1.2rem;">
@@ -483,9 +499,17 @@
           <h3 style="font-size: 0.96rem; margin: 0;">Comprobante Domicilio</h3>
           <span id="badge-COMPROBANTE_DOMICILIO" class="gov-badge gov-badge-slate">Pendiente</span>
         </div>
-        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0;">
+        <p style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 0; margin-bottom: 0.5rem;">
           Sube un recibo reciente de luz, agua, telefono, internet o gas donde se vea la direccion.
         </p>
+        <div style="display: flex; align-items: flex-start; gap: 0.45rem; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.74rem; color: #1E40AF; margin-bottom: 0.35rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span><strong>Recomendado:</strong> descargar el PDF de tu recibo de luz, agua o gas desde su respectiva app.</span>
+        </div>
 
         <div class="doc-preview-stage" id="stage-COMPROBANTE_DOMICILIO">
           <div id="placeholder-COMPROBANTE_DOMICILIO" style="text-align: center; color: #94A3B8; padding: 1.2rem;">
@@ -535,7 +559,7 @@
 
     <div class="native-action-bar">
       <button type="button" class="btn-gov btn-gov-secondary" onclick="cambiarPasoStepper(3)">
-        Regresar a Etapa 1
+        Regresar al Paso 1
       </button>
       <button type="button" class="btn-gov btn-gov-primary" onclick="cambiarPasoStepper(5)">
         <span>Continuar a Biometria</span>
@@ -552,10 +576,6 @@
        ===================================================================== -->
   <section id="kyc-panel-5" class="kyc-step-section" style="display: {% if paso_stepper == 5 %}block{% else %}none{% endif %};">
     <div class="gov-card" style="max-width: 780px; margin: 0 auto;">
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-        <span class="gov-badge gov-badge-indigo">ETAPA 3 · VERIFICACION FACIAL</span>
-      </div>
-
       <h1 style="font-size: 1.55rem; margin-bottom: 0.4rem;">
         Verificacion Facial en Vivo
       </h1>

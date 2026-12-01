@@ -243,6 +243,16 @@ def clasificar_texto_documento(
         if clase_kw == tipo_esperado and conf_kw >= 0.75 and confianza < 0.70:
             clase_predicha = clase_kw
             confianza = max(confianza, conf_kw)
+
+        # Marcador estructural inequivoco de zona MRZ (exclusivo de INE_REVERSO)
+        texto_raw_up = (texto_extraido or "").upper()
+        tiene_mrz_ine = bool(
+            re.search(r"IDMEX\d*|<<|\d{6}[HM]\d{6,7}MEX|ELECCIONES\s+FEDERALES|ENCARGADO\s+DEL\s+DESPACHO", texto_raw_up)
+        )
+        if tiene_mrz_ine and tipo_esperado == "INE_REVERSO":
+            clase_predicha = "INE_REVERSO"
+            confianza = max(confianza, 0.94)
+            probabilidades_dict["INE_REVERSO"] = round(confianza, 4)
     else:
         if not loader.modelos_joblib_listos:
             aviso_modelo = (

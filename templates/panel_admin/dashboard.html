@@ -1,29 +1,18 @@
 {% extends "panel_admin/base_admin.html" %}
 
-{% block title %}Panel Administrativo Forense — Servicios Escolares{% endblock %}
+{% block title %}Panel Escolar — Servicios Escolares{% endblock %}
 
 {% block admin_content %}
 <!-- Encabezado Ejecutivo -->
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
   <div>
     <h1 style="font-size: 1.55rem; margin-bottom: 0.2rem;">
-      Centro de Auditoria Forense Documental y Biometrica
+      Revisión de Expedientes de Nuevo Ingreso
     </h1>
     <p style="font-size: 0.86rem; color: var(--ink-secondary); margin: 0;">
-      Inspeccion documental y verificacion biometrica con dictamen manual en tiempo real.
+      Consulta, revisa y aprueba la documentación de los aspirantes.
     </p>
   </div>
-
-  {% if metricas_ia %}
-  <div class="d-flex align-items-center gap-2">
-    <span class="gov-badge gov-badge-emerald mono-num">
-      RF CALIDAD ACC: {{ metricas_ia.modelo_calidad_random_forest.accuracy|floatformat:4 }}
-    </span>
-    <span class="gov-badge gov-badge-indigo mono-num">
-      NLP DOCS ACC: {{ metricas_ia.clasificador_documentos_tfidf_lr.accuracy|floatformat:4 }}
-    </span>
-  </div>
-  {% endif %}
 </div>
 
 <!-- 4 Tarjetas KPI con Contadores Animados e Iconos 100% SVG -->
@@ -48,7 +37,7 @@
   <div class="col-12 col-sm-6 col-xl-3">
     <div class="admin-kpi-card gsap-reveal">
       <div>
-        <div class="admin-kpi-label">Aprobados Automaticos / Manual</div>
+        <div class="admin-kpi-label">Expedientes Aprobados</div>
         <div class="admin-kpi-value" style="color: #2563EB;" data-kpi-count="{{ kpi_aprobados }}">{{ kpi_aprobados }}</div>
       </div>
       <span class="admin-kpi-icon">
@@ -63,7 +52,7 @@
   <div class="col-12 col-sm-6 col-xl-3">
     <div class="admin-kpi-card gsap-reveal">
       <div>
-        <div class="admin-kpi-label">En Revision Manual</div>
+        <div class="admin-kpi-label">Por Revisar</div>
         <div class="admin-kpi-value" style="color: #D97706;" data-kpi-count="{{ kpi_revision }}">{{ kpi_revision }}</div>
       </div>
       <span class="admin-kpi-icon">
@@ -101,16 +90,16 @@
         Todos
       </a>
       <a href="{% url 'panel_admin:dashboard' %}?estatus=APROBADOS" class="filter-pill {% if estatus_filtro == 'APROBADOS' %}active{% endif %}">
-        Aprobados (&ge; 90%)
+        Aprobados
       </a>
       <a href="{% url 'panel_admin:dashboard' %}?estatus=REVISION_MANUAL" class="filter-pill {% if estatus_filtro == 'REVISION_MANUAL' %}active{% endif %}">
-        En Revision Manual (70-89%)
+        Por Revisar
       </a>
       <a href="{% url 'panel_admin:dashboard' %}?estatus=RECHAZADO" class="filter-pill {% if estatus_filtro == 'RECHAZADO' %}active{% endif %}">
-        Rechazados (&lt; 70%)
+        Rechazados
       </a>
       <a href="{% url 'panel_admin:dashboard' %}?estatus=EN_PROCESO" class="filter-pill {% if estatus_filtro == 'EN_PROCESO' %}active{% endif %}">
-        En Captura
+        Incompletos
       </a>
     </div>
 
@@ -136,11 +125,11 @@
         <tr>
           <th>Folio</th>
           <th>Aspirante / Correo</th>
-          <th>CURP Ancla</th>
-          <th>Indice de Integridad</th>
-          <th>Similitud ArcFace</th>
-          <th>Semaforo de Dictamen</th>
-          <th style="text-align: right;">Accion Forense</th>
+          <th>CURP</th>
+          <th>Verificación</th>
+          <th>Coincidencia de Foto</th>
+          <th>Estatus</th>
+          <th style="text-align: right;">Acción</th>
         </tr>
       </thead>
       <tbody>
@@ -163,7 +152,7 @@
           <td>
             {% if asp.biometria %}
               <span class="mono-num gov-badge {% if asp.biometria.coincide %}gov-badge-emerald{% else %}gov-badge-crimson{% endif %}">
-                {{ asp.biometria.similitud_porcentaje }}% (d={{ asp.biometria.distancia_coseno }})
+                {{ asp.biometria.similitud_porcentaje }}%
               </span>
             {% else %}
               <span class="gov-badge gov-badge-slate">Sin Selfie</span>
@@ -171,24 +160,22 @@
           </td>
           <td id="status-cell-{{ asp.id }}">
             {% if asp.estatus_general == 'APROBADO_AUTO' or asp.estatus_general == 'APROBADO_MANUAL' %}
-              <span class="gov-badge gov-badge-emerald">{{ asp.estatus_general }}</span>
+              <span class="gov-badge gov-badge-emerald">Aprobado</span>
             {% elif asp.estatus_general == 'REVISION_MANUAL' %}
-              <span class="gov-badge gov-badge-amber">REVISION MANUAL</span>
-            {% elif asp.estatus_general == 'RECHAZADO' %}
-              <span class="gov-badge gov-badge-crimson">RECHAZADO</span>
+              <span class="gov-badge gov-badge-amber">Por Revisar</span>
+            {% elif asp.estatus_general == 'RECHAZADO' or asp.estatus_general == 'RECHAZADO_MANUAL' %}
+              <span class="gov-badge gov-badge-crimson">Rechazado</span>
             {% else %}
-              <span class="gov-badge gov-badge-slate">EN PROCESO</span>
+              <span class="gov-badge gov-badge-slate">Incompleto</span>
             {% endif %}
           </td>
           <td style="text-align: right;">
             <button type="button" class="btn-gov btn-gov-secondary" style="padding: 0.42rem 0.85rem; font-size: 0.8rem;" onclick="abrirInspeccionForense('{{ asp.id }}')">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                <line x1="11" y1="8" x2="11" y2="14"></line>
-                <line x1="8" y1="11" x2="14" y2="11"></line>
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
               </svg>
-              <span>Inspeccionar</span>
+              <span>Revisar</span>
             </button>
           </td>
         </tr>
@@ -221,7 +208,7 @@
       </div>
 
       <button type="button" class="btn-gov btn-gov-secondary" style="background: #1E293B; color: #F8FAFC; border-color: #334155; padding: 0.4rem 0.85rem; font-size: 0.8rem;" onclick="cerrarInspeccionForense()">
-        Cerrar Inspeccion
+        Cerrar
       </button>
     </div>
 
@@ -230,76 +217,62 @@
       <div class="forense-doc-tabs" id="mf-tabs-container"></div>
 
       <div class="row g-4">
-        <!-- Columna Izquierda: Comparador Before/After (Original vs Auditado XAI) + Biometria -->
+        <!-- Columna Izquierda: Vista limpia del Documento + Comparacion de Fotografia -->
         <div class="col-12 col-lg-7">
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--ink-secondary);">
-              Comparador Forense: Captura Original vs Auditoria XAI (Recuadros Verdes/Rojos)
+            <span style="font-size: 0.82rem; font-weight: 700; color: var(--ink-secondary);">
+              Vista del Documento
             </span>
-            <span id="mf-doc-badge" class="gov-badge gov-badge-slate">ESTATUS</span>
+            <span id="mf-doc-badge" class="gov-badge gov-badge-slate">Estatus</span>
           </div>
 
-          <div class="ba-comparator" id="mf-ba-comparator" style="height: 310px; margin-bottom: 1.25rem;">
-            <div class="ba-layer ba-layer-after">
-              <img id="mf-img-xai" src="" alt="Documento Auditado XAI">
-            </div>
-            <div class="ba-layer ba-layer-before">
-              <img id="mf-img-orig" src="" alt="Documento Original">
-            </div>
-            <div class="ba-handle">
-              <div class="ba-handle-knob">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </div>
-            </div>
-            <span class="ba-tag ba-tag-left">CAPTURA ORIGINAL</span>
-            <span class="ba-tag ba-tag-right">AUDITORIA XAI</span>
+          <div style="background: #FFFFFF; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 0.5rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: center; min-height: 260px;">
+            <img id="mf-img-orig" src="" alt="Vista del Documento" style="max-height: 330px; max-width: 100%; object-fit: contain; border-radius: 8px; display: block;">
           </div>
 
-          <!-- Comparativa Facial Rostro INE vs Selfie con Distancia Coseno -->
+          <!-- Comparacion de Fotografia -->
           <div style="background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem;">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <strong style="font-size: 0.84rem;">Comparativa Facial Biometrica (RetinaFace + ArcFace)</strong>
-              <span id="mf-bio-metrics" class="mono-num" style="font-size: 0.76rem; color: var(--accent-indigo);"></span>
+              <strong style="font-size: 0.86rem;">Comparación de Fotografía</strong>
+              <span id="mf-bio-metrics" style="font-size: 0.8rem; font-weight: 600; color: var(--accent-indigo);"></span>
             </div>
             <div class="row g-2">
               <div class="col-6">
-                <div style="background: #0F172A; border-radius: 8px; padding: 0.45rem; text-align: center; height: 145px; display: flex; flex-direction: column; justify-content: center;">
-                  <img id="mf-rostro-ine" src="" alt="Rostro INE" style="max-height: 110px; max-width: 100%; object-fit: contain; margin: 0 auto;">
-                  <span class="mono-num" style="font-size: 0.68rem; color: #94A3B8; margin-top: 0.25rem;">ROSTRO RECORTADO INE</span>
+                <div style="background: #FFFFFF; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.45rem; text-align: center; height: 150px; display: flex; flex-direction: column; justify-content: center;">
+                  <img id="mf-rostro-ine" src="" alt="Foto de la INE" style="max-height: 112px; max-width: 100%; object-fit: contain; margin: 0 auto; border-radius: 6px;">
+                  <span style="font-size: 0.72rem; font-weight: 600; color: #475569; margin-top: 0.3rem;">Foto de la INE</span>
                 </div>
               </div>
               <div class="col-6">
-                <div style="background: #0F172A; border-radius: 8px; padding: 0.45rem; text-align: center; height: 145px; display: flex; flex-direction: column; justify-content: center;">
-                  <img id="mf-selfie-live" src="" alt="Selfie Aspirante" style="max-height: 110px; max-width: 100%; object-fit: contain; margin: 0 auto;">
-                  <span class="mono-num" style="font-size: 0.68rem; color: #A7F3D0; margin-top: 0.25rem;">SELFIE EN VIVO</span>
+                <div style="background: #FFFFFF; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.45rem; text-align: center; height: 150px; display: flex; flex-direction: column; justify-content: center;">
+                  <img id="mf-selfie-live" src="" alt="Selfie del Aspirante" style="max-height: 112px; max-width: 100%; object-fit: contain; margin: 0 auto; border-radius: 6px;">
+                  <span style="font-size: 0.72rem; font-weight: 600; color: #047857; margin-top: 0.3rem;">Selfie del Aspirante</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Columna Derecha: Visor de diagnostico_json en fondo oscuro #0F172A + Dictamen Manual -->
+        <!-- Columna Derecha: Resumen amigable + Dictamen -->
         <div class="col-12 col-lg-5">
           <div class="mb-2">
-            <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--ink-secondary);">
-              Telemetria Estructurada (diagnostico_json)
+            <span style="font-size: 0.82rem; font-weight: 700; color: var(--ink-secondary);">
+              Resumen de Verificación
             </span>
           </div>
-          <pre id="mf-json-viewer" class="json-syntax-viewer mb-3"></pre>
+          <div id="mf-summary-viewer" style="background: #FFFFFF; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; font-size: 0.84rem; color: var(--ink-primary); max-height: 290px; overflow-y: auto;"></div>
 
-          <!-- Panel de Dictamen Manual de Servicios Escolares -->
+          <!-- Panel de Revision de Servicios Escolares -->
           <div style="background: var(--bg-canvas); border: 1px solid var(--border-strong); border-radius: 12px; padding: 1.15rem;">
-            <label class="form-label-gov" for="mf-observaciones">Observaciones de Auditoria / Motivo de Dictamen</label>
-            <textarea id="mf-observaciones" class="form-input-gov mb-3" rows="2" placeholder="Escriba las observaciones para la bitacora de auditoria..."></textarea>
+            <label class="form-label-gov" for="mf-observaciones">Observaciones / Comentarios</label>
+            <textarea id="mf-observaciones" class="form-input-gov mb-3" rows="2" placeholder="Escriba un comentario o motivo si requiere corrección..."></textarea>
 
             <div class="d-flex gap-2">
               <button type="button" class="btn-gov btn-gov-emerald flex-fill" onclick="emitirDictamenManual('APROBADO_MANUAL')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
-                <span>Aprobar Manualmente (Generar QR)</span>
+                <span>Aprobar Expediente</span>
               </button>
 
               <button type="button" class="btn-gov btn-gov-crimson flex-fill" onclick="emitirDictamenManual('RECHAZADO_MANUAL')">
@@ -307,7 +280,7 @@
                   <line x1="18" y1="6" x2="6" y2="18"></line>
                   <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
-                <span>Rechazar (Habilitar Recarga)</span>
+                <span>Rechazar</span>
               </button>
             </div>
 
@@ -327,28 +300,69 @@
   let expedienteActivoId = null;
   let indiceDocActivo = 0;
 
-  function resaltarJsonSintaxis(obj) {
-    const jsonStr = JSON.stringify(obj, null, 2);
-    return jsonStr
+  const NOMBRES_DOC = {
+    INE_ANVERSO: "INE (Frente)",
+    INE_REVERSO: "INE (Reverso)",
+    ACTA_NACIMIENTO: "Acta de Nacimiento",
+    CURP: "Constancia CURP",
+    COMPROBANTE_DOMICILIO: "Comprobante de Domicilio"
+  };
+
+  const ESTATUS_DOC_AMIGABLE = {
+    VALIDO: "Válido",
+    DUDOSO: "Por revisar",
+    RECHAZADO_CALIDAD: "Imagen borrosa",
+    RECHAZADO_TIPO: "Documento incorrecto",
+    DISCREPANCIA_DATOS: "Datos no coinciden",
+    PENDIENTE: "Pendiente"
+  };
+
+  const ESTATUS_EXP_AMIGABLE = {
+    APROBADO_AUTO: "Aprobado automáticamente",
+    APROBADO_MANUAL: "Aprobado por Servicios Escolares",
+    REVISION_MANUAL: "En revisión",
+    RECHAZADO_MANUAL: "Rechazado",
+    PENDIENTE: "Pendiente"
+  };
+
+  function escaparHtml(txt) {
+    return String(txt || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(
-        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
-        function (match) {
-          let cls = "json-number";
-          if (/^"/.test(match)) {
-            if (/:$/.test(match)) {
-              cls = "json-key";
-            } else {
-              cls = "json-string";
-            }
-          } else if (/true|false/.test(match)) {
-            cls = "json-boolean";
-          }
-          return `<span class="${cls}">${match}</span>`;
-        }
-      );
+      .replace(/>/g, "&gt;");
+  }
+
+  function construirResumenAmigable(doc) {
+    const diag = doc.diagnostico || {};
+    const validacion = diag.validacion_cruzada || {};
+    const entidades = diag.entidades_ine || {};
+    const detalle = validacion.detalle || "Documento verificado correctamente.";
+
+    const filas = [];
+    if (entidades.nombre_completo) filas.push(["Nombre", entidades.nombre_completo]);
+    if (entidades.curp) filas.push(["CURP", entidades.curp]);
+    if (entidades.clave_elector) filas.push(["Clave de Elector", entidades.clave_elector]);
+    if (entidades.fecha_nacimiento) filas.push(["Fecha de Nacimiento", entidades.fecha_nacimiento]);
+    if (entidades.domicilio) filas.push(["Domicilio", entidades.domicilio]);
+    if (entidades.vigencia) filas.push(["Vigencia", entidades.vigencia]);
+
+    let html = `<div style="margin-bottom:0.85rem; padding:0.7rem 0.85rem; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; line-height:1.45;">
+      <div style="font-size:0.74rem; font-weight:700; color:#475569; margin-bottom:0.2rem;">Resultado de la revisión</div>
+      <div style="color:#0F172A;">${escaparHtml(detalle)}</div>
+    </div>`;
+
+    if (filas.length > 0) {
+      html += `<div style="font-size:0.74rem; font-weight:700; color:#475569; margin-bottom:0.45rem;">Datos encontrados en el documento</div>`;
+      html += `<div style="display:flex; flex-direction:column; gap:0.45rem;">`;
+      filas.forEach(([k, v]) => {
+        html += `<div style="display:flex; justify-content:space-between; gap:0.75rem; border-bottom:1px solid #F1F5F9; padding-bottom:0.35rem;">
+          <span style="color:#64748B; font-size:0.78rem;">${escaparHtml(k)}</span>
+          <strong style="color:#0F172A; font-size:0.8rem; text-align:right;">${escaparHtml(v)}</strong>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    return html;
   }
 
   function abrirInspeccionForense(aspiranteId) {
@@ -361,13 +375,14 @@
     document.getElementById("mf-folio").textContent = data.folio;
     document.getElementById("mf-nombre").textContent = data.nombre;
     document.getElementById("mf-subinfo").textContent =
-      `CURP: ${data.curp} · INTEGRIDAD: ${data.puntaje_integridad.toFixed(1)}% · ESTATUS: ${data.estatus_general}`;
+      `CURP: ${data.curp} · Estado: ${ESTATUS_EXP_AMIGABLE[data.estatus_general] || data.estatus_general}`;
     document.getElementById("mf-feedback-msg").innerHTML = "";
 
-    // Poblar biometria
+    // Poblar comparacion de fotografia
     const bio = data.biometria || {};
+    const sim = bio.similitud || 0;
     document.getElementById("mf-bio-metrics").textContent =
-      `SIMILITUD: ${bio.similitud || 0}% · DISTANCIA COSENO: ${bio.distancia_coseno || 1.0} (UMBRAL ${bio.umbral || 0.68})`;
+      sim > 0 ? `Coincidencia: ${sim}%` : "Sin fotografía registrada";
     document.getElementById("mf-rostro-ine").src = bio.rostro_ine_url || "";
     document.getElementById("mf-selfie-live").src = bio.selfie_url || "";
 
@@ -375,7 +390,6 @@
     seleccionarDocumentoForense(0);
 
     document.getElementById("modal-forense-utsc").classList.add("open");
-    window.UTSCTelemetryUI.inicializarComparadoresBeforeAfter();
   }
 
   function cerrarInspeccionForense() {
@@ -389,7 +403,9 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `forense-doc-tab ${idx === indiceDocActivo ? "active" : ""}`;
-      btn.textContent = `${doc.tipo.replace(/_/g, " ")} (${doc.estatus})`;
+      const nombreDoc = NOMBRES_DOC[doc.tipo] || doc.tipo.replace(/_/g, " ");
+      const estDoc = ESTATUS_DOC_AMIGABLE[doc.estatus] || doc.estatus;
+      btn.textContent = `${nombreDoc} (${estDoc})`;
       btn.onclick = () => seleccionarDocumentoForense(idx);
       container.appendChild(btn);
     });
@@ -403,7 +419,7 @@
 
     const doc = data.documentos[idx];
     const badge = document.getElementById("mf-doc-badge");
-    badge.textContent = `${doc.estatus} · CALIDAD ${doc.calidad}% · ELA ${doc.ela}`;
+    badge.textContent = ESTATUS_DOC_AMIGABLE[doc.estatus] || doc.estatus;
     badge.className =
       doc.estatus === "VALIDO"
         ? "gov-badge gov-badge-emerald"
@@ -412,9 +428,7 @@
         : "gov-badge gov-badge-crimson";
 
     document.getElementById("mf-img-orig").src = doc.enderezado_url || doc.original_url || "";
-    document.getElementById("mf-img-xai").src = doc.xai_url || doc.enderezado_url || "";
-
-    document.getElementById("mf-json-viewer").innerHTML = resaltarJsonSintaxis(doc.diagnostico || {});
+    document.getElementById("mf-summary-viewer").innerHTML = construirResumenAmigable(doc);
   }
 
   async function emitirDictamenManual(accion) {

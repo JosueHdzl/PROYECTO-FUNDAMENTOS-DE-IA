@@ -24,10 +24,74 @@ body.app-wrapper,
   color: #0F172A !important;
 }
 
-/* Sidebar Azul Oscuro */
-.app-sidebar {
-  background: linear-gradient(180deg, #0F172A 0%, #172554 100%) !important;
-  border-right: 1px solid #1E3A8A !important;
+/* Sidebar Azul Oscuro + Animacion suave sobre Grid AdminLTE v4 */
+@media (min-width: 992px) {
+  div.app-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-template-columns: 250px minmax(0, 1fr) !important;
+    transition: grid-template-columns 340ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  body.sidebar-collapse div.app-wrapper {
+    grid-template-columns: 0px minmax(0, 1fr) !important;
+  }
+
+  .app-main,
+  .app-header {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+  }
+
+  .app-sidebar {
+    background: linear-gradient(180deg, #0F172A 0%, #172554 100%) !important;
+    border-right: 1px solid #1E3A8A !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    margin-left: 0 !important;
+    transition: opacity 260ms ease !important;
+  }
+
+  .app-sidebar .sidebar-brand,
+  .app-sidebar .sidebar-wrapper {
+    min-width: 250px;
+    transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+  }
+
+  body.sidebar-collapse .app-sidebar {
+    border-right-width: 0 !important;
+  }
+
+  body.sidebar-collapse .app-sidebar .sidebar-brand,
+  body.sidebar-collapse .app-sidebar .sidebar-wrapper {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    background: linear-gradient(180deg, #0F172A 0%, #172554 100%) !important;
+    border-right: 1px solid #1E3A8A !important;
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  body.sidebar-open .app-sidebar {
+    transform: translateX(0) !important;
+    margin-left: 0 !important;
+    z-index: 1050 !important;
+  }
+}
+
+#btn-toggle-sidebar svg {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.sidebar-collapse #btn-toggle-sidebar svg {
+  transform: rotate(180deg);
 }
 
 .app-sidebar .sidebar-brand {
@@ -42,9 +106,16 @@ body.app-wrapper,
   margin: 0.25rem 0.6rem !important;
   padding: 0.65rem 0.9rem !important;
   font-weight: 600 !important;
+  font-size: 0.88rem !important;
   display: flex !important;
   align-items: center !important;
   gap: 0.65rem !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+}
+
+.app-sidebar .nav-link svg {
+  flex-shrink: 0 !important;
 }
 
 .app-sidebar .nav-link:hover,
