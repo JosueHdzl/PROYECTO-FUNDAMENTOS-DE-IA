@@ -29,16 +29,12 @@ Este proyecto automatiza la recepción, auditoría forense, lectura óptica de c
 
 ## 🧩 Flujo del Pipeline de IA
 
-```mermaid
-flowchart LR
-    A["📸 Captura WebRTC / Archivo"] --> B["📐 Scanner OpenCV"]
-    B --> C["🔬 Calidad RF + Forense ELA"]
-    C --> D["📝 PyMuPDF / EasyOCR + NLP"]
-    D --> E["🪪 Reglas de Identidad + RapidFuzz"]
-    E --> F["🤳 Biometría RetinaFace + ArcFace"]
-    F --> G["👁️ Evidencia XAI + Semáforo"]
-    G --> H["🎫 Pase Digital QR SHA-256"]
-```
+<div align="center">
+  <img src="docs/screenshots/flujo_neuronal.gif" width="880" alt="Flujo Neuronal Multimodal Animado: Visión + OCR + NLP + Biometría 512-D"/>
+  <br><sub><i>Topología de procesamiento 100% local con flujo de tensores en tiempo real y métricas ejecutivas.</i></sub>
+</div>
+
+<br>
 
 <div align="center">
   <img src="docs/screenshots/23_admin_simulacion_pipeline.jpg" width="760" alt="Simulación Paso a Paso del Pipeline de IA"/>
