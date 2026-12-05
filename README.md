@@ -29,12 +29,16 @@ Este proyecto automatiza la recepción, auditoría forense, lectura óptica de c
 
 ## 🧩 Flujo del Pipeline de IA
 
-<div align="center">
-  <img src="docs/screenshots/flujo_neuronal.gif" width="880" alt="Flujo Neuronal Multimodal Animado: Visión + OCR + NLP + Biometría 512-D"/>
-  <br><sub><i>Topología de procesamiento 100% local con flujo de tensores en tiempo real y métricas ejecutivas.</i></sub>
-</div>
-
-<br>
+```mermaid
+flowchart LR
+    A["📸 Captura WebRTC / Archivo"] --> B["📐 Scanner OpenCV"]
+    B --> C["🔬 Calidad RF + Forense ELA"]
+    C --> D["📝 PyMuPDF / EasyOCR + NLP"]
+    D --> E["🪪 Reglas de Identidad + RapidFuzz"]
+    E --> F["🤳 Biometría RetinaFace + ArcFace"]
+    F --> G["👁️ Evidencia XAI + Semáforo"]
+    G --> H["🎫 Pase Digital QR SHA-256"]
+```
 
 <div align="center">
   <img src="docs/screenshots/23_admin_simulacion_pipeline.jpg" width="760" alt="Simulación Paso a Paso del Pipeline de IA"/>
@@ -122,12 +126,17 @@ Tablero centralizado para Servicios Escolares con indicadores KPI, filtros por e
 ### 6️⃣ Red Neuronal Multimodal y Telemetría Estadística
 Monitor en vivo de la topología de procesamiento local (inspección de cada nodo de OpenCV, Forense ELA, EasyOCR, RandomForest, TF-IDF/LR y ArcFace ResNet-100) junto con gráficas de desempeño documental, pilares de integridad y distribución del semáforo.
 
-<table>
-  <tr>
-    <td align="center"><b>Topología Neuronal e Inspector de Nodos</b><br><img src="docs/screenshots/21_admin_red_neuronal.jpg" width="420" alt="Red Neuronal"/></td>
-    <td align="center"><b>Métricas y Distribución Semáforo</b><br><img src="docs/screenshots/22_admin_estadisticas.png" width="420" alt="Estadísticas"/></td>
-  </tr>
-</table>
+<div align="center">
+  <img src="docs/screenshots/flujo_neuronal.gif" width="860" alt="Flujo Neuronal Multimodal Animado"/>
+  <br><sub><i>Topología Neuronal Multimodal con flujo de tensores animado y métricas ejecutivas.</i></sub>
+</div>
+
+<br>
+
+<div align="center">
+  <img src="docs/screenshots/22_admin_estadisticas.png" width="860" alt="Métricas y Distribución Semáforo"/>
+  <br><sub><i>Desempeño por tipo documental, pilares del índice de integridad y distribución del semáforo.</i></sub>
+</div>
 
 ---
 
