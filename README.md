@@ -41,8 +41,8 @@ flowchart LR
 ```
 
 <div align="center">
-  <img src="docs/screenshots/23_admin_simulacion_pipeline.jpg" width="760" alt="Simulación Paso a Paso del Pipeline de IA"/>
-  <br><sub><i>Visualización interactiva paso a paso del pipeline de inferencia local.</i></sub>
+  <img src="docs/screenshots/recorrido_pipeline.gif" width="860" alt="Simulación Paso a Paso del Pipeline de IA"/>
+  <br><sub><i>Simulación animada de las 7 etapas: del escaneo WebRTC/PDF al expediente sellado con QR SHA-256.</i></sub>
 </div>
 
 ---
