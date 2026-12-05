@@ -158,3 +158,48 @@ El repositorio incluye los artefactos ya entrenados en `ml_models/`. Si deseas r
 python training/generar_sinteticos.py
 python training/entrenar_modelos.py
 ```
+
+---
+
+## 📸 Capturas del Funcionamiento
+
+### 📱 Flujo Móvil del Aspirante (Onboarding KYC)
+
+<table>
+  <tr>
+    <td align="center"><b>1. Bienvenida</b><br><img src="docs/screenshots/01_bienvenida.png" width="180" alt="Bienvenida"/></td>
+    <td align="center"><b>2. Privacidad</b><br><img src="docs/screenshots/02_privacidad.png" width="180" alt="Privacidad"/></td>
+    <td align="center"><b>3. Registro</b><br><img src="docs/screenshots/03_registro.png" width="180" alt="Registro"/></td>
+    <td align="center"><b>4. Guía INE</b><br><img src="docs/screenshots/04_paso1_ine_muestra.png" width="180" alt="Guía INE"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>5. Cámara INE Anverso</b><br><img src="docs/screenshots/05_paso1_camara_ine_anverso.jpg" width="180" alt="Cámara INE Anverso"/></td>
+    <td align="center"><b>6. INE Anverso Válido</b><br><img src="docs/screenshots/06_paso1_ine_anverso_valido.png" width="180" alt="INE Anverso Válido"/></td>
+    <td align="center"><b>7. Cámara INE Reverso</b><br><img src="docs/screenshots/07_paso1_camara_ine_reverso.png" width="180" alt="Cámara INE Reverso"/></td>
+    <td align="center"><b>8. INE Reverso Válido</b><br><img src="docs/screenshots/08_paso1_ine_reverso_valido.jpg" width="180" alt="INE Reverso Válido"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>9. Paso 2: Documentos</b><br><img src="docs/screenshots/09_paso2_documentos.png" width="180" alt="Documentos"/></td>
+    <td align="center"><b>10. Acta Validada</b><br><img src="docs/screenshots/10_paso2_acta_valida.png" width="180" alt="Acta Validada"/></td>
+    <td align="center"><b>11. CURP Validada</b><br><img src="docs/screenshots/11_paso2_curp_valida.png" width="180" alt="CURP Validada"/></td>
+    <td align="center"><b>12. Domicilio y Selfie</b><br><img src="docs/screenshots/13_paso3_camara_selfie.jpg" width="180" alt="Selfie Biométrica"/></td>
+  </tr>
+</table>
+
+### 🖥️ Panel Administrativo Forense y Telemetría IA
+
+<table>
+  <tr>
+    <td align="center"><b>Panel de Expedientes</b><br><img src="docs/screenshots/14_admin_dashboard.jpg" width="400" alt="Panel Admin"/></td>
+    <td align="center"><b>Validación INE (Anverso)</b><br><img src="docs/screenshots/15_admin_modal_ine_frente.jpg" width="400" alt="Modal INE Anverso"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Cotejo Biométrico Facial</b><br><img src="docs/screenshots/20_admin_modal_biometria.jpg" width="400" alt="Comparación Facial"/></td>
+    <td align="center"><b>Red Neuronal Multimodal</b><br><img src="docs/screenshots/21_admin_red_neuronal.jpg" width="400" alt="Red Neuronal"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Estadísticas de Desempeño</b><br><img src="docs/screenshots/22_admin_estadisticas.png" width="400" alt="Estadísticas"/></td>
+    <td align="center"><b>Simulación Paso a Paso del Pipeline</b><br><img src="docs/screenshots/23_admin_simulacion_pipeline.jpg" width="400" alt="Simulación Pipeline"/></td>
+  </tr>
+</table>
+
