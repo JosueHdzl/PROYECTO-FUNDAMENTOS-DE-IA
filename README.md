@@ -27,22 +27,6 @@ Este proyecto automatiza la recepción, auditoría forense, lectura óptica de c
 
 ---
 
-## 🚀 Características Principales
-
-| Módulo | Funcionalidad |
-| :--- | :--- |
-| 📱 **Asistente KYC de 3 Etapas** | Captura guiada en móvil y escritorio vía WebRTC (`getUserMedia`) con guías SVG o carga de archivos (`JPG`, `PNG`, `PDF`). |
-| 🪪 **Extracción *Zero-Typing*** | Lectura automática de Nombre, Apellidos, CURP, Fecha de Nacimiento, Edad, Sexo y Domicilio desde `INE_ANVERSO`. |
-| 📐 **Rectificación Geométrica** | Detección de contornos, corrección de perspectiva homográfica, auto-orientación y mejora adaptativa CLAHE con OpenCV. |
-| 🔍 **Auditoría de Calidad y Forense** | Clasificador `RandomForestClassifier` de calidad óptica + detección de manipulación por *Error Level Analysis* (ELA). |
-| 🧠 **OCR + Clasificación NLP** | Extracción de texto (`PyMuPDF` + `EasyOCR`) y clasificación documental (`TfidfVectorizer` + `LogisticRegression`). |
-| 🔗 **Validación Cruzada Difusa** | Cotejo automático (`RapidFuzz`) de `ACTA_NACIMIENTO` y `CURP` contra los datos ancla de la INE. |
-| 🤳 **Biometría Facial Local** | Detección facial (`RetinaFace`) y comparación por embeddings de 512 dimensiones (`ArcFace` vía `DeepFace`). |
-| 👁️ **IA Explicable Visual (XAI)** | Generación de imágenes auditadas y panel administrativo forense para dictamen con semáforo de integridad. |
-| 🎫 **Pase Digital QR** | Emisión y verificación pública (`/verificar-pase/<folio>/`) con firma criptográfica `SHA-256`. |
-
----
-
 ## 🧩 Flujo del Pipeline de IA
 
 ```mermaid
@@ -55,6 +39,99 @@ flowchart LR
     F --> G["👁️ Evidencia XAI + Semáforo"]
     G --> H["🎫 Pase Digital QR SHA-256"]
 ```
+
+<div align="center">
+  <img src="docs/screenshots/23_admin_simulacion_pipeline.jpg" width="760" alt="Simulación Paso a Paso del Pipeline de IA"/>
+  <br><sub><i>Visualización interactiva paso a paso del pipeline de inferencia local.</i></sub>
+</div>
+
+---
+
+## 🚀 Recorrido Funcional del Sistema
+
+### 1️⃣ Portal de Bienvenida, Privacidad y Registro
+El aspirante visualiza los 5 requisitos del expediente, acepta explícitamente los avisos de privacidad y autorización de uso de imagen, y crea su cuenta con folio único (`UTSC-2026-XXXXXX`) y persistencia de avance (`paso_actual`).
+
+<table>
+  <tr>
+    <td align="center"><b>Bienvenida</b><br><img src="docs/screenshots/01_bienvenida.png" width="210" alt="Bienvenida"/></td>
+    <td align="center"><b>Avisos de Privacidad</b><br><img src="docs/screenshots/02_privacidad.png" width="210" alt="Privacidad"/></td>
+    <td align="center"><b>Creación de Cuenta</b><br><img src="docs/screenshots/03_registro.png" width="210" alt="Registro"/></td>
+  </tr>
+</table>
+
+---
+
+### 2️⃣ Etapa 1 — Captura Guiada de INE y Extracción *Zero-Typing*
+Captura en vivo mediante WebRTC (`getUserMedia`) con guías vectoriales SVG y disparo automático al estabilizarse el encuadre (o carga de archivo). El servidor aplica rectificación homográfica con **OpenCV**, mejora CLAHE, auditoría **ELA + RandomForest**, OCR con **EasyOCR** y clasificación **TF-IDF + Regresión Logística** para extraer automáticamente nombre, CURP, fecha de nacimiento y domicilio desde `INE_ANVERSO`.
+
+<table>
+  <tr>
+    <td align="center"><b>Guía Visual INE</b><br><img src="docs/screenshots/04_paso1_ine_muestra.png" width="175" alt="Guía INE"/></td>
+    <td align="center"><b>Cámara INE Anverso</b><br><img src="docs/screenshots/05_paso1_camara_ine_anverso.jpg" width="175" alt="Cámara INE Anverso"/></td>
+    <td align="center"><b>INE Anverso Validado</b><br><img src="docs/screenshots/06_paso1_ine_anverso_valido.png" width="175" alt="INE Anverso Válido"/></td>
+    <td align="center"><b>Cámara INE Reverso</b><br><img src="docs/screenshots/07_paso1_camara_ine_reverso.png" width="175" alt="Cámara INE Reverso"/></td>
+    <td align="center"><b>INE Reverso Validado</b><br><img src="docs/screenshots/08_paso1_ine_reverso_valido.jpg" width="175" alt="INE Reverso Válido"/></td>
+  </tr>
+</table>
+
+---
+
+### 3️⃣ Etapa 2 — Documentos Secundarios y Validación Cruzada
+Recepción de **Acta de Nacimiento**, **Constancia CURP** y **Comprobante de Domicilio** (PDF nativo o imagen). `PyMuPDF` y `EasyOCR` extraen el texto y `RapidFuzz` valida la coincidencia de identidad contra la INE ancla, aplicando una política flexible en el comprobante de domicilio para estudiantes en arrendamiento o vivienda familiar.
+
+<table>
+  <tr>
+    <td align="center"><b>Carga de Documentos</b><br><img src="docs/screenshots/09_paso2_documentos.png" width="185" alt="Documentos"/></td>
+    <td align="center"><b>Acta de Nacimiento</b><br><img src="docs/screenshots/10_paso2_acta_valida.png" width="185" alt="Acta Validada"/></td>
+    <td align="center"><b>Constancia CURP</b><br><img src="docs/screenshots/11_paso2_curp_valida.png" width="185" alt="CURP Validada"/></td>
+    <td align="center"><b>Comprobante de Domicilio</b><br><img src="docs/screenshots/12_paso2_domicilio_valido.png" width="185" alt="Domicilio Validado"/></td>
+  </tr>
+</table>
+
+---
+
+### 4️⃣ Etapa 3 — Verificación Biométrica Facial en Vivo
+Captura de selfie guiada por detección facial en tiempo real. En el servidor, **RetinaFace** extrae el rostro de la credencial INE y **ArcFace** (`DeepFace`) calcula la similitud coseno mediante embeddings de 512 dimensiones para confirmar la identidad del aspirante y emitir su Pase Digital QR con firma `SHA-256`.
+
+<table>
+  <tr>
+    <td align="center" width="35%"><b>Captura Selfie WebRTC</b><br><img src="docs/screenshots/13_paso3_camara_selfie.jpg" width="210" alt="Selfie Biométrica"/></td>
+    <td align="center" width="65%"><b>Cotejo Biométrico INE vs. Selfie</b><br><img src="docs/screenshots/20_admin_modal_biometria.jpg" width="460" alt="Cotejo Biométrico"/></td>
+  </tr>
+</table>
+
+---
+
+### 5️⃣ Panel Administrativo Forense
+Tablero centralizado para Servicios Escolares con indicadores KPI, filtros por estatus (`APROBADO_AUTO`, `REVISION_MANUAL`, `RECHAZADO`), visor forense por documento y dictamen manual en un clic.
+
+<table>
+  <tr>
+    <td align="center"><b>Tablero de Expedientes</b><br><img src="docs/screenshots/14_admin_dashboard.jpg" width="400" alt="Panel Admin"/></td>
+    <td align="center"><b>Revisión INE Anverso</b><br><img src="docs/screenshots/15_admin_modal_ine_frente.jpg" width="400" alt="Modal INE Anverso"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Revisión INE Reverso</b><br><img src="docs/screenshots/16_admin_modal_ine_reverso.jpg" width="400" alt="Modal INE Reverso"/></td>
+    <td align="center"><b>Cruce de Acta de Nacimiento</b><br><img src="docs/screenshots/17_admin_modal_acta.jpg" width="400" alt="Modal Acta"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Validación de Constancia CURP</b><br><img src="docs/screenshots/18_admin_modal_curp.jpg" width="400" alt="Modal CURP"/></td>
+    <td align="center"><b>Política Flexible de Domicilio</b><br><img src="docs/screenshots/19_admin_modal_domicilio.jpg" width="400" alt="Modal Domicilio"/></td>
+  </tr>
+</table>
+
+---
+
+### 6️⃣ Red Neuronal Multimodal y Telemetría Estadística
+Monitor en vivo de la topología de procesamiento local (inspección de cada nodo de OpenCV, Forense ELA, EasyOCR, RandomForest, TF-IDF/LR y ArcFace ResNet-100) junto con gráficas de desempeño documental, pilares de integridad y distribución del semáforo.
+
+<table>
+  <tr>
+    <td align="center"><b>Topología Neuronal e Inspector de Nodos</b><br><img src="docs/screenshots/21_admin_red_neuronal.jpg" width="420" alt="Red Neuronal"/></td>
+    <td align="center"><b>Métricas y Distribución Semáforo</b><br><img src="docs/screenshots/22_admin_estadisticas.png" width="420" alt="Estadísticas"/></td>
+  </tr>
+</table>
 
 ---
 
@@ -99,8 +176,9 @@ PROYECTO-FUNDAMENTOS-DE-IA/
 │   └── xai_visualizer.py       # Generación de evidencias visuales XAI
 ├── apps/
 │   ├── aspirantes/             # Portal público, flujo KYC y modelos de expediente
-│   └── panel_admin/            # Panel administrativo forense
+│   └── panel_admin/            # Panel administrativo forense y telemetría
 ├── config/                     # Configuración principal de Django (settings, urls, wsgi)
+├── docs/screenshots/           # Capturas del flujo KYC y panel administrativo
 ├── ml_models/                  # Modelos serializados (.joblib) preentrenados
 ├── static/                     # Archivos estáticos fuente (CSS, JS, imágenes)
 ├── templates/                  # Plantillas HTML (aspirantes y panel_admin)
@@ -158,48 +236,3 @@ El repositorio incluye los artefactos ya entrenados en `ml_models/`. Si deseas r
 python training/generar_sinteticos.py
 python training/entrenar_modelos.py
 ```
-
----
-
-## 📸 Capturas del Funcionamiento
-
-### 📱 Flujo Móvil del Aspirante (Onboarding KYC)
-
-<table>
-  <tr>
-    <td align="center"><b>1. Bienvenida</b><br><img src="docs/screenshots/01_bienvenida.png" width="180" alt="Bienvenida"/></td>
-    <td align="center"><b>2. Privacidad</b><br><img src="docs/screenshots/02_privacidad.png" width="180" alt="Privacidad"/></td>
-    <td align="center"><b>3. Registro</b><br><img src="docs/screenshots/03_registro.png" width="180" alt="Registro"/></td>
-    <td align="center"><b>4. Guía INE</b><br><img src="docs/screenshots/04_paso1_ine_muestra.png" width="180" alt="Guía INE"/></td>
-  </tr>
-  <tr>
-    <td align="center"><b>5. Cámara INE Anverso</b><br><img src="docs/screenshots/05_paso1_camara_ine_anverso.jpg" width="180" alt="Cámara INE Anverso"/></td>
-    <td align="center"><b>6. INE Anverso Válido</b><br><img src="docs/screenshots/06_paso1_ine_anverso_valido.png" width="180" alt="INE Anverso Válido"/></td>
-    <td align="center"><b>7. Cámara INE Reverso</b><br><img src="docs/screenshots/07_paso1_camara_ine_reverso.png" width="180" alt="Cámara INE Reverso"/></td>
-    <td align="center"><b>8. INE Reverso Válido</b><br><img src="docs/screenshots/08_paso1_ine_reverso_valido.jpg" width="180" alt="INE Reverso Válido"/></td>
-  </tr>
-  <tr>
-    <td align="center"><b>9. Paso 2: Documentos</b><br><img src="docs/screenshots/09_paso2_documentos.png" width="180" alt="Documentos"/></td>
-    <td align="center"><b>10. Acta Validada</b><br><img src="docs/screenshots/10_paso2_acta_valida.png" width="180" alt="Acta Validada"/></td>
-    <td align="center"><b>11. CURP Validada</b><br><img src="docs/screenshots/11_paso2_curp_valida.png" width="180" alt="CURP Validada"/></td>
-    <td align="center"><b>12. Domicilio y Selfie</b><br><img src="docs/screenshots/13_paso3_camara_selfie.jpg" width="180" alt="Selfie Biométrica"/></td>
-  </tr>
-</table>
-
-### 🖥️ Panel Administrativo Forense y Telemetría IA
-
-<table>
-  <tr>
-    <td align="center"><b>Panel de Expedientes</b><br><img src="docs/screenshots/14_admin_dashboard.jpg" width="400" alt="Panel Admin"/></td>
-    <td align="center"><b>Validación INE (Anverso)</b><br><img src="docs/screenshots/15_admin_modal_ine_frente.jpg" width="400" alt="Modal INE Anverso"/></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Cotejo Biométrico Facial</b><br><img src="docs/screenshots/20_admin_modal_biometria.jpg" width="400" alt="Comparación Facial"/></td>
-    <td align="center"><b>Red Neuronal Multimodal</b><br><img src="docs/screenshots/21_admin_red_neuronal.jpg" width="400" alt="Red Neuronal"/></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Estadísticas de Desempeño</b><br><img src="docs/screenshots/22_admin_estadisticas.png" width="400" alt="Estadísticas"/></td>
-    <td align="center"><b>Simulación Paso a Paso del Pipeline</b><br><img src="docs/screenshots/23_admin_simulacion_pipeline.jpg" width="400" alt="Simulación Pipeline"/></td>
-  </tr>
-</table>
-
